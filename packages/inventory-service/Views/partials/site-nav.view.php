@@ -77,6 +77,9 @@ $publicNav = \App\Helpers\NavbarFactory::publicNavbar($active ?? '', $elements ?
                     </svg>
                 </button>
                 @endif
+                @if($translation_service_enabled ?? false)
+                @include('partials.ui.language-selector')
+                @endif
                 @include('layouts.theme-toggle')
             </x-slot:end>
         </x-nav>
