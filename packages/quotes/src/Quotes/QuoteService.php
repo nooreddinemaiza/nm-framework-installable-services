@@ -7,7 +7,9 @@ namespace NM\Services\Quotes\Quotes;
 use NM\Services\InventoryService\Models\CatalogProduct;
 use NM\Services\InventoryService\Models\CatalogVariant;
 use NM\Services\Quotes\Models\QuoteRecord;
+use NM\Services\Quotes\Models\QuoteItemRecord;
 use NM\Services\Quotes\Quotes\Domain\QuoteState;
+use Core\Database\Connection;
 use InvalidArgumentException;
 use RuntimeException;
 
@@ -16,6 +18,7 @@ final class QuoteService
     public function __construct(
         private readonly QuoteRepository $repository,
         private readonly QuoteConfigurationStore $configuration,
+        private readonly Connection $connection,
     ) {
     }
 
@@ -73,38 +76,50 @@ final class QuoteService
         $totals = $this->calculateTotals($normalizedItems);
         $validityDays = (int) $config['default_validity_days'];
 
-        $quote = $this->repository->create([
-            'reference' => $this->reference(),
-            'customer_id' => isset($data['customer_id']) ? (int) $data['customer_id'] : null,
-            'customer_name' => $customerName,
-            'customer_email' => $customerEmail,
-            'customer_phone' => $customerPhone !== '' ? $customerPhone : null,
-            'customer_company' => trim((string) ($data['customer_company'] ?? '')) ?: null,
-            'customer_address' => trim((string) ($data['customer_address'] ?? '')) ?: null,
-            'status' => QuoteState::PENDING,
-            'currency' => $currency,
-            'subtotal' => $totals['subtotal'],
-            'discount_total' => $totals['discount_total'],
-            'tax_total' => $totals['tax_total'],
-            'total' => $totals['total'],
-            'customer_note' => trim((string) ($data['customer_note'] ?? '')) ?: null,
-            'internal_note' => trim((string) ($data['internal_note'] ?? '')) ?: null,
-            'expires_at' => gmdate('Y-m-d H:i:s', time() + $validityDays * 86400),
-            'created_by' => $userId,
-            'updated_by' => $userId,
-        ]);
+        return $this->connection->transaction(function () use (
+            $data,
+            $customerName,
+            $customerEmail,
+            $customerPhone,
+            $currency,
+            $totals,
+            $normalizedItems,
+            $validityDays,
+            $userId
+        ): QuoteRecord {
+            $quote = $this->repository->create([
+                'reference' => $this->reference(),
+                'customer_id' => isset($data['customer_id']) ? (int) $data['customer_id'] : null,
+                'customer_name' => $customerName,
+                'customer_email' => $customerEmail,
+                'customer_phone' => $customerPhone !== '' ? $customerPhone : null,
+                'customer_company' => trim((string) ($data['customer_company'] ?? '')) ?: null,
+                'customer_address' => trim((string) ($data['customer_address'] ?? '')) ?: null,
+                'status' => QuoteState::PENDING,
+                'currency' => $currency,
+                'subtotal' => $totals['subtotal'],
+                'discount_total' => $totals['discount_total'],
+                'tax_total' => $totals['tax_total'],
+                'total' => $totals['total'],
+                'customer_note' => trim((string) ($data['customer_note'] ?? '')) ?: null,
+                'internal_note' => trim((string) ($data['internal_note'] ?? '')) ?: null,
+                'expires_at' => gmdate('Y-m-d H:i:s', time() + $validityDays * 86400),
+                'created_by' => $userId,
+                'updated_by' => $userId,
+            ]);
 
-        $quoteId = (int) $quote->getAttribute('id');
-        $this->repository->replaceItems($quoteId, $normalizedItems);
-        $this->repository->addHistory(
-            $quoteId,
-            $userId,
-            'created',
-            'Devis créé.',
-            null,
-            ['status' => QuoteState::PENDING, 'reference' => $quote->getAttribute('reference')]
-        );
-        return $quote;
+            $quoteId = (int) $quote->getAttribute('id');
+            $this->repository->replaceItems($quoteId, $normalizedItems);
+            $this->repository->addHistory(
+                $quoteId,
+                $userId,
+                'created',
+                'Devis créé.',
+                null,
+                ['status' => QuoteState::PENDING, 'reference' => $quote->getAttribute('reference')]
+            );
+            return $quote;
+        });
     }
 
     public function transition(QuoteRecord $quote, string $status, ?int $userId = null): QuoteRecord
@@ -138,27 +153,59 @@ final class QuoteService
             'customer_address', 'customer_note', 'internal_note', 'currency',
         ] as $field) {
             if (array_key_exists($field, $data)) {
+                if (!is_scalar($data[$field])) {
+                    throw new InvalidArgumentException('Une information du demandeur est invalide.');
+                }
                 $attributes[$field] = trim((string) $data[$field]) ?: null;
             }
         }
-        if (isset($attributes['customer_name']) && $attributes['customer_name'] === null) {
+        foreach ([
+            'customer_name' => 190,
+            'customer_email' => 190,
+            'customer_phone' => 40,
+            'customer_company' => 190,
+            'customer_address' => 1000,
+            'customer_note' => 5000,
+            'internal_note' => 5000,
+        ] as $field => $maximum) {
+            if (isset($attributes[$field]) && strlen((string) $attributes[$field]) > $maximum) {
+                throw new InvalidArgumentException('Une information du demandeur dépasse la longueur autorisée.');
+            }
+        }
+        if (array_key_exists('customer_name', $attributes) && $attributes['customer_name'] === null) {
             throw new InvalidArgumentException('Le nom du demandeur est obligatoire.');
         }
-        if (isset($attributes['customer_email']) && (!filter_var((string) $attributes['customer_email'], FILTER_VALIDATE_EMAIL))) {
+        if (array_key_exists('customer_email', $attributes)
+            && ($attributes['customer_email'] === null
+                || !filter_var((string) $attributes['customer_email'], FILTER_VALIDATE_EMAIL))) {
             throw new InvalidArgumentException('L’adresse e-mail du demandeur est invalide.');
         }
-        if (isset($attributes['currency'])) {
+        if (array_key_exists('currency', $attributes)) {
+            if ($attributes['currency'] === null) {
+                throw new InvalidArgumentException('Devise invalide.');
+            }
             $attributes['currency'] = strtoupper((string) $attributes['currency']);
             if (!preg_match('/^[A-Z]{3}$/D', (string) $attributes['currency'])) {
                 throw new InvalidArgumentException('Devise invalide.');
             }
         }
         if (array_key_exists('expires_at', $data)) {
+            if (!is_scalar($data['expires_at'])) {
+                throw new InvalidArgumentException('La date d’expiration est invalide.');
+            }
             $expires = trim((string) $data['expires_at']);
-            $attributes['expires_at'] = $expires === '' ? null : gmdate('Y-m-d H:i:s', strtotime($expires));
+            $timestamp = $expires === '' ? null : strtotime($expires);
+            if ($expires !== '' && $timestamp === false) {
+                throw new InvalidArgumentException('La date d’expiration est invalide.');
+            }
+            $attributes['expires_at'] = $timestamp === null ? null : gmdate('Y-m-d H:i:s', $timestamp);
         }
         $attributes['updated_by'] = $userId;
 
+        $quoteId = (int) $quote->getAttribute('id');
+        $existingItems = $this->repository->items($quoteId);
+        $normalizedItems = null;
+        $totals = [];
         if ($items !== null) {
             if ($items === []) {
                 throw new InvalidArgumentException('Chaque devis doit contenir au moins une ligne.');
@@ -166,26 +213,68 @@ final class QuoteService
             if (count($items) > (int) $config['max_lines']) {
                 throw new InvalidArgumentException('Le nombre maximal de lignes du devis est dépassé.');
             }
+            $existingById = [];
+            foreach ($existingItems as $existingItem) {
+                $existingById[(int) $existingItem->getAttribute('id')] = $existingItem;
+            }
+            $usedExistingIds = [];
             $normalizedItems = [];
             foreach ($items as $item) {
-                $normalizedItems[] = $this->normalizeItem($item, (int) $config['max_quantity_per_line']);
+                if (!is_array($item)) {
+                    throw new InvalidArgumentException('Une ligne du devis est invalide.');
+                }
+                $existingItem = null;
+                if (array_key_exists('quote_item_id', $item)) {
+                    $existingItemId = filter_var($item['quote_item_id'], FILTER_VALIDATE_INT);
+                    if ($existingItemId === false || !isset($existingById[$existingItemId])
+                        || isset($usedExistingIds[$existingItemId])) {
+                        throw new InvalidArgumentException('Une ligne sélectionnée ne fait pas partie de ce devis.');
+                    }
+                    $usedExistingIds[$existingItemId] = true;
+                    $existingItem = $existingById[$existingItemId];
+                }
+                $normalizedItems[] = $this->normalizeItem(
+                    $item,
+                    (int) $config['max_quantity_per_line'],
+                    $existingItem,
+                );
             }
             $totals = $this->calculateTotals($normalizedItems);
             $attributes = array_merge($attributes, $totals);
-            $this->repository->replaceItems((int) $quote->getAttribute('id'), $normalizedItems);
         }
 
-        $old = $quote->toArray();
-        $updated = $this->repository->update($quote, $attributes);
-        $this->repository->addHistory(
-            (int) $quote->getAttribute('id'),
-            $userId,
-            'updated',
-            'Informations ou lignes du devis modifiées.',
-            $old,
-            $updated->toArray()
-        );
-        return $updated;
+        return $this->connection->transaction(function () use (
+            $quote,
+            $quoteId,
+            $attributes,
+            $normalizedItems,
+            $existingItems,
+            $userId
+        ): QuoteRecord {
+            $old = $quote->toArray();
+            $oldItems = array_map(static fn(QuoteItemRecord $item): array => $item->toArray(), $existingItems);
+            $updated = $this->repository->update($quote, $attributes);
+            if ($normalizedItems !== null) {
+                $this->repository->replaceItems($quoteId, $normalizedItems);
+            }
+            $newItems = $normalizedItems === null
+                ? null
+                : $this->repository->items($quoteId);
+            $this->repository->addHistory(
+                $quoteId,
+                $userId,
+                'updated',
+                'Informations ou lignes du devis modifiées.',
+                ['quote' => $old, 'items' => $oldItems],
+                [
+                    'quote' => $updated->toArray(),
+                    'items' => $newItems === null
+                        ? null
+                        : array_map(static fn(QuoteItemRecord $item): array => $item->toArray(), $newItems),
+                ]
+            );
+            return $updated;
+        });
     }
 
     public function convert(QuoteRecord $quote, ?int $userId = null): QuoteRecord
@@ -239,20 +328,35 @@ final class QuoteService
     }
 
     /** @param array<string, mixed> $item */
-    private function normalizeItem(array $item, int $maxQuantity): array
+    private function normalizeItem(
+        array $item,
+        int $maxQuantity,
+        ?QuoteItemRecord $existingItem = null,
+    ): array
     {
         $quantity = filter_var($item['quantity'] ?? null, FILTER_VALIDATE_FLOAT);
-        if ($quantity === false || $quantity <= 0 || $quantity > $maxQuantity) {
+        if ($quantity === false || !is_finite((float) $quantity) || $quantity <= 0 || $quantity > $maxQuantity) {
             throw new InvalidArgumentException('Quantité de ligne invalide.');
         }
 
-        $productId = isset($item['item_id']) ? (int) $item['item_id'] : 0;
-        $name = trim((string) ($item['item_name'] ?? $item['name'] ?? ''));
-        $description = trim((string) ($item['description'] ?? '')) ?: null;
-        $itemReference = trim((string) ($item['item_reference'] ?? '')) ?: null;
-        $price = filter_var($item['unit_price'] ?? null, FILTER_VALIDATE_FLOAT);
+        $productId = $existingItem !== null
+            ? (int) ($existingItem->getAttribute('item_id') ?? 0)
+            : (isset($item['item_id']) ? (int) $item['item_id'] : 0);
+        $name = $existingItem !== null
+            ? trim((string) $existingItem->getAttribute('item_name'))
+            : trim((string) ($item['item_name'] ?? $item['name'] ?? ''));
+        $description = $existingItem !== null
+            ? (trim((string) ($existingItem->getAttribute('description') ?? '')) ?: null)
+            : (trim((string) ($item['description'] ?? '')) ?: null);
+        $itemReference = $existingItem !== null
+            ? (trim((string) ($existingItem->getAttribute('item_reference') ?? '')) ?: null)
+            : (trim((string) ($item['item_reference'] ?? '')) ?: null);
+        $price = filter_var(
+            $item['unit_price'] ?? $existingItem?->getAttribute('unit_price') ?? null,
+            FILTER_VALIDATE_FLOAT,
+        );
 
-        if ($productId > 0) {
+        if ($existingItem === null && $productId > 0) {
             $product = CatalogProduct::query()
                 ->where('id', '=', $productId)
                 ->where('status', '=', 'active')
@@ -280,20 +384,29 @@ final class QuoteService
         if ($name === '' || strlen($name) > 190) {
             throw new InvalidArgumentException('Le nom d’une ligne est invalide.');
         }
-        if ($price === false || $price < 0) {
+        if ($price === false || !is_finite((float) $price) || $price < 0) {
             throw new InvalidArgumentException('Prix unitaire invalide.');
         }
 
-        $discountType = (string) ($item['discount_type'] ?? 'none');
+        $discountType = (string) (
+            $item['discount_type'] ?? $existingItem?->getAttribute('discount_type') ?? 'none'
+        );
         if (!in_array($discountType, ['none', 'fixed', 'percent'], true)) {
             throw new InvalidArgumentException('Type de remise invalide.');
         }
-        $discountValue = (float) ($item['discount_value'] ?? 0);
-        if ($discountValue < 0) {
+        $discountValue = filter_var(
+            $item['discount_value'] ?? $existingItem?->getAttribute('discount_value') ?? 0,
+            FILTER_VALIDATE_FLOAT,
+        );
+        if ($discountValue === false || !is_finite((float) $discountValue)
+            || $discountValue < 0 || ($discountType === 'percent' && $discountValue > 100)) {
             throw new InvalidArgumentException('Remise invalide.');
         }
-        $taxRate = (float) ($item['tax_rate'] ?? 0);
-        if ($taxRate < 0 || $taxRate > 100) {
+        $taxRate = filter_var(
+            $item['tax_rate'] ?? $existingItem?->getAttribute('tax_rate') ?? 0,
+            FILTER_VALIDATE_FLOAT,
+        );
+        if ($taxRate === false || !is_finite((float) $taxRate) || $taxRate < 0 || $taxRate > 100) {
             throw new InvalidArgumentException('Taux de taxe invalide.');
         }
 
@@ -306,8 +419,10 @@ final class QuoteService
         $taxAmount = $this->roundMoney(($lineSubtotal - $discount) * $taxRate / 100);
 
         return [
-            'item_type' => (string) ($item['item_type'] ?? 'product'),
-            'item_id' => $productId > 0 ? $productId : (isset($item['item_id']) ? (int) $item['item_id'] : null),
+            'item_type' => $existingItem !== null
+                ? (string) $existingItem->getAttribute('item_type')
+                : (string) ($item['item_type'] ?? 'product'),
+            'item_id' => $productId > 0 ? $productId : null,
             'item_reference' => $itemReference,
             'item_name' => $name,
             'description' => $description,
