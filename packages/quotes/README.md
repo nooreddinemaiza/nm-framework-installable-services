@@ -1,52 +1,92 @@
 # Gestion des devis
 
-Paquet indépendant de demandes publiques de devis, de gestion des lignes et des
-coordonnées client, de suivi des statuts et d’export PDF/CSV.
+Service indépendant `quotes` — version `1.1.0`. Il fournit un catalogue de
+produits, services et forfaits, un parcours public de demande, ainsi que des
+outils administratifs de suivi et de réponse commerciale versionnée.
 
-## Dépendances
+## Fonctionnalités
 
-- `inventory-service` fournit les produits et variantes consultés et validés
-  lors de la recherche et de la création des lignes de devis.
-- Le framework hôte fournit les utilisateurs, les paramètres, les permissions
-  et les composants PDF partagés.
+- Catalogue public avec catégories, recherche, détail des offres et options.
+- Panier conservé en session; prix, libellés et options sont recalculés côté
+  serveur à partir du catalogue du service.
+- Formulaire de demande avec coordonnées, date souhaitée, budget indicatif et
+  pièces jointes PDF/JPG/PNG (cinq fichiers maximum, 10 Mo chacun).
+- Gestion des coordonnées et des lignes de chaque demande, historique des
+  changements et téléchargement authentifié des pièces jointes.
+- Propositions commerciales en versions successives, avec remises, taxes,
+  conditions, date de validité, PDF et envoi par courriel.
+- Exports CSV/PDF des demandes et notifications client/équipe lorsque la
+  messagerie du framework est configurée.
 
-Le seeder `Database/Seeders/PermissionsSeeder.php` déclare les permissions
-`quotes.*` et les attribue aux rôles super-administrateur et administrateur.
+## Dépendances et données
 
-Les demandes publiques sont disponibles sur `POST /api/quotes/submit` et la
-recherche de produits sur `GET /api/quotes/catalog-search`. Le tableau de bord
-est exposé sur `/dashboard/quotes`.
+Le paquet ne dépend d’aucun autre service. Les utilisateurs, rôles, paramètres,
+la base de données, la messagerie et le moteur PDF sont fournis par le
+framework hôte. L’extension PHP `fileinfo` est requise pour valider les
+pièces jointes.
 
-Les valeurs de configuration sont stockées sous `quotes.*` dans les paramètres
-du framework hôte. Le dialogue, sa route de sauvegarde et la validation sont
-fournis par ce paquet (`POST /dashboard/quotes/configuration`); le tableau de
-bord hôte ne fait que l’inclure.
-Les options d’export PDF et CSV sont vérifiées par les routes et leurs liens ne
-sont affichés que lorsque l’export correspondant est autorisé.
-La fiche de détail est accessible depuis la liste et présente les informations
-du client, les lignes, les totaux et l’historique. Les utilisateurs autorisés
-peuvent modifier les coordonnées, les lignes, les remises, les taxes et les
-dates d’expiration; les modifications et leurs montants sont enregistrés dans
-une transaction. Les lignes existantes conservent leurs instantanés de
-catalogue; tout nouvel article est revérifié côté serveur.
+Lors de la migration, si les tables Inventory existent, leurs catégories,
+produits et variantes sont importés une fois dans le catalogue Devis. Cette
+importation initiale ne crée pas de dépendance à Inventory à l’exécution. Le
+catalogue Devis devient autonome et doit ensuite être géré dans ce service.
+Les demandes historiques sont conservées; les anciens statuts sont normalisés
+et leurs anciennes lignes sont reliées au catalogue importé lorsque possible.
 
-Le contact par courriel est proposé uniquement si la messagerie du framework
-est activée et configurée. L’envoi utilise l’adresse du client du devis, échoue
-explicitement en cas d’erreur et ajoute un événement à l’historique.
-Les permissions `quotes.update`, `quotes.manage_items`,
-`quotes.manage_status` et `quotes.manage_internal_notes` contrôlent
-respectivement l’édition, les lignes, le statut et les notes internes.
+## Installation
 
-La configuration et le formulaire public utilisent des dialogues accessibles
-et adaptés aux petits écrans. La réponse de confirmation publique reste visible
-après l’envoi.
+```text
+php bin/console service:install quotes
+php bin/console service:migrate quotes
+php bin/console service:enable quotes
+```
 
-La conversion d’un devis accepté en commande n’est pas implémentée par le
-service source actuel; elle doit être apportée par une intégration avec le
-service des ventes.
+Le seeder `Database/Seeders/PermissionsSeeder.php` crée et attribue, de façon
+idempotente, les permissions propres au service aux rôles `super-admin` et
+`admin`. Les principales permissions sont :
 
-Vérifier la structure :
+- `quotes.view`, `quotes.create`, `quotes.update` : consulter et modifier les
+  demandes et leurs lignes;
+- `quotes.manage_status`, `quotes.manage_items`,
+  `quotes.manage_internal_notes` : contrôler les opérations spécifiques de
+  suivi;
+- `quotes.catalog.manage` : gérer les catégories, offres et options du
+  catalogue;
+- `quotes.manage_responses` : créer et envoyer des propositions commerciales
+  versionnées;
+- `quotes.export_csv`, `quotes.export_pdf` : autoriser les exports.
+
+## Interfaces et routes
+
+- Catalogue public : `GET /quotes/catalog`
+- Fiche d’offre : `GET /quotes/catalog/{slug}`
+- Panier : `GET /quotes/cart`
+- Formulaire de demande : `GET /quotes/request`
+- Gestion des demandes : `/dashboard/quotes`
+- Gestion du catalogue : `/dashboard/quotes/catalog`
+- Sauvegarde de la configuration : `POST /dashboard/quotes/configuration`
+
+Les mutations sont protégées contre les requêtes CSRF et les endpoints
+d’administration contrôlent les permissions côté serveur. Les pièces jointes
+sont conservées dans un stockage privé et ne sont servies qu’après vérification
+de l’accès au devis.
+
+## Configuration et limites
+
+Le dialogue du service se trouve dans
+`Views/partials/dashboard/service-configurations/quotes.view.php`. Il permet
+de régler les entrées publiques, les règles de saisie, les exports, la devise,
+les conditions commerciales par défaut et l’adresse de notification de
+l’équipe. Les identifiants de messagerie ne sont pas stockés par ce service :
+configurez-les dans le framework hôte.
+
+Les propositions envoyées sont immuables; toute modification après envoi crée
+une nouvelle version. Le statut `converted` est conservé pour permettre une
+intégration ultérieure, mais la conversion en commande n’est pas incluse dans
+ce paquet.
+
+## Vérification
 
 ```powershell
 python tools\verify_service.py --path service-publisher-sources\services\quotes
+php tests\quotes\run.php
 ```
