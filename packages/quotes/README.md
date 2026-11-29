@@ -18,6 +18,8 @@ Les valeurs de configuration sont stockées sous `quotes.*` dans les paramètres
 du framework hôte. Le dialogue, sa route de sauvegarde et la validation sont
 fournis par ce paquet (`POST /dashboard/quotes/configuration`); le tableau de
 bord hôte ne fait que l’inclure.
+Les options d’export PDF et CSV sont vérifiées par les routes et leurs liens ne
+sont affichés que lorsque l’export correspondant est autorisé.
 
 La conversion d’un devis accepté en commande n’est pas implémentée par le
 service source actuel; elle doit être apportée par une intégration avec le
