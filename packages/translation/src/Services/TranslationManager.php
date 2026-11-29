@@ -94,12 +94,24 @@ final class TranslationManager
         ?string $locale = null,
     ): ?string {
         $locale ??= $this->currentLanguage();
+        $translation = $this->contentFromSources($entity, $id, $field, $locale);
+        if ($translation !== null || $locale === $this->default) {
+            return $translation;
+        }
+
+        return $this->contentFromSources($entity, $id, $field, $this->default);
+    }
+
+    private function contentFromSources(
+        string $entity,
+        int|string $id,
+        string $field,
+        string $locale,
+    ): ?string {
         foreach ($this->sources->sources() as $source) {
-            if ($source instanceof ContentTranslationSourceInterface) {
-                $translation = $source->getContent($entity, $id, $field, $locale);
-                if ($translation !== null) {
-                    return $translation;
-                }
+            if ($source instanceof ContentTranslationSourceInterface
+                && ($translation = $source->getContent($entity, $id, $field, $locale)) !== null) {
+                return $translation;
             }
         }
 
@@ -112,11 +124,12 @@ final class TranslationManager
         $dateTime = is_string($date) ? new DateTimeImmutable($date) : $date;
 
         if (class_exists(\IntlDateFormatter::class)) {
+            $timezone = $dateTime->getTimezone();
             $formatter = new \IntlDateFormatter(
                 $locale,
                 \IntlDateFormatter::MEDIUM,
                 \IntlDateFormatter::NONE,
-                $dateTime->getTimezone()->getName(),
+                $timezone instanceof \DateTimeZone ? $timezone->getName() : date_default_timezone_get(),
                 null,
                 $pattern,
             );
@@ -159,10 +172,14 @@ final class TranslationManager
         if (preg_match('/^[A-Z]{3}$/', $currency) !== 1) {
             throw new InvalidArgumentException('Le code de devise doit contenir trois lettres majuscules.');
         }
+        if ($decimals < 0 || $decimals > 10) {
+            throw new InvalidArgumentException('Le nombre de décimales doit être compris entre 0 et 10.');
+        }
         $locale ??= $this->currentLanguage();
 
         if (class_exists(\NumberFormatter::class)) {
             $formatter = new \NumberFormatter($locale, \NumberFormatter::CURRENCY);
+            $formatter->setAttribute(\NumberFormatter::FRACTION_DIGITS, $decimals);
             $formatted = $formatter->formatCurrency($amount, $currency);
             if ($formatted !== false) {
                 return $formatted;
@@ -175,6 +192,9 @@ final class TranslationManager
     private function pluralCategory(int|float $count, string $locale): string
     {
         $number = abs((int) $count);
+        if ((float) abs($count) !== (float) $number) {
+            return 'other';
+        }
         if (str_starts_with($locale, 'ar')) {
             if ($number === 0) {
                 return 'zero';
