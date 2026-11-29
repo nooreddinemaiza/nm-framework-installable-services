@@ -21,6 +21,15 @@ final class TranslationServiceProvider extends AbstractServiceProvider
 {
     public function register(): void
     {
+        $this->singleton(TranslationConfigurationStore::class, function (): TranslationConfigurationStore {
+            $configuration = $this->baseTranslationConfiguration();
+
+            return new TranslationConfigurationStore([
+                'default_locale' => $configuration['default_locale'],
+                'fallback_locale' => $configuration['fallback_locale'],
+                'locales' => $configuration['locales'],
+            ]);
+        });
         $this->singleton(TranslationServiceState::class, function (): TranslationServiceState {
             return new TranslationServiceState($this->app()->get(IndependentServiceRegistry::class));
         });
@@ -131,6 +140,11 @@ final class TranslationServiceProvider extends AbstractServiceProvider
         });
     }
 
+    public function boot(): void
+    {
+        $this->app()->viewFactory()->share('translation_service_enabled', true);
+    }
+
     /**
      * @return array{
      *   default_locale: string,
@@ -140,6 +154,24 @@ final class TranslationServiceProvider extends AbstractServiceProvider
      * }
      */
     private function translationConfiguration(): array
+    {
+        $configuration = $this->baseTranslationConfiguration();
+        $managedConfiguration = $this->get(TranslationConfigurationStore::class)->values();
+        $configuration['default_locale'] = $managedConfiguration['default_locale'];
+        $configuration['fallback_locale'] = $managedConfiguration['fallback_locale'];
+
+        return $configuration;
+    }
+
+    /**
+     * @return array{
+     *   default_locale: string,
+     *   fallback_locale: string,
+     *   locales: array<string, array{name?: string, native_name?: string, direction?: string, active?: bool}>,
+     *   source_priorities?: array<string, int>
+     * }
+     */
+    private function baseTranslationConfiguration(): array
     {
         $configuration = $this->app()->config('services.translation', []);
         if (!is_array($configuration)) {
