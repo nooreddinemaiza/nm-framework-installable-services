@@ -7,8 +7,8 @@ $cart = is_array($quote_cart ?? null) ? $quote_cart : [];
 @title($t('request.title'))
 @meta('csrf_token', $csrf_token ?? "")
 @section('content')
-@script('js', 'quote-storefront.js')
 @include('partials.site-nav', ['active' => 'shop'])
+@cdn('scripts', '/dashboard/service-assets/quotes/quote-storefront.js')
 <main class="min-h-screen bg-[#cfe8dc] px-4 py-8 text-[#10302c] dark:bg-[#0c1c1a] dark:text-[#cfe8dc]">
     <div class="mx-auto grid max-w-6xl gap-8 lg:grid-cols-[1.3fr_0.7fr]">
         <section class="rounded-xl border-2 border-[#10302c] bg-white p-5 shadow-[0_6px_0_#10302c] dark:bg-[#143632] sm:p-8">
