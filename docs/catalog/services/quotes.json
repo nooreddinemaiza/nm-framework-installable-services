@@ -5,7 +5,7 @@
   "description": "Demandes publiques de devis, suivi commercial, historique et exports.",
   "author": "nooreddinemaiza",
   "repository": "https://github.com/nooreddinemaiza/nm-framework-installable-services",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "framework": {
     "min_version": "3.0.1",
     "max_version": null
@@ -29,11 +29,11 @@
   },
   "package": {
     "type": "zip",
-    "url": "https://github.com/nooreddinemaiza/nm-framework-installable-services/releases/download/quotes-v1.0.1/quotes-1.0.1.zip",
-    "sha256": "03ffe66a776c2e533c11523b46c8a40218dc76251e5145e3ce0b27690b35f695",
+    "url": "https://github.com/nooreddinemaiza/nm-framework-installable-services/releases/download/quotes-v1.0.2/quotes-1.0.2.zip",
+    "sha256": "4897d122e5effdb5c3e776a5c3ecb9b8e6309d3bd977c7e9ec8647ee64917ace",
     "key_id": "hello-release-2026",
-    "signature": "YCd+QxJZQjPA++LUwgSYw1uHDRdhc8DGl1HafQIad+qjUUICwjEIotIWbXE5oVvEeDCtWP7+3vehG/ElTxGKoOWB/wdhOIqNRLW/XQ6l607dd6Fr/wdQuhaWsC1MX/0bcZN/gr+dshc8zys9IeMZ8gWgSakmE5mVIBs/tMIV+X01tCOnw647DV2kRGH7tuq/cGm+qCVRcGQGQqzrcxXq95Ees88UZWI2Nug0vF1Ss+P36NPj5y986/9uMDbqUC6aoZxVCax6bG2RyNpaqCW2UKRxrlwYoZmJ2h8if9LCXi7EaiRCnLLbv0FDSSi84HVnnwaO1NZl/cFpjb2ZzqGzcBNNhyg6lgr2m94dSnJi23H5a7ureCEEA4yVBSbDHY9kE0XzuP25vb0sSldok/5704BAGDOvR4P7RBBKYrmpTsR4+XfUTOaH583qiobR3OWUnuvcvWn16D8i/haIFrXardJV0ppVkOinvX86/EvGo8inTU2bJz6jYPPPGMUGGqou"
+    "signature": "0bYAX460ytlvnX/4A1uCMQdEjpqQwh/GCYL5fZq4zKaF3qwqUTinUzeTk6JTdcy1/IOWm7ejDj2LJa5sBdoGHhz32wxBNOi8PVVP8P+HJ1QhEM+n81igMFxMrV+YP9RSSbRNOpb8twBZDDOKfTZmin7nagMvR28aXF/TfgSxMzdW9MkqnsXOmBvF9il1kgr20lvxTcyL0MC2PBIUisIWFAtur113etd7SQaTY1eowRaa0TAf63Ye01dW+OgNIp6d5zb2jbQplbc8kvLMTjJ7h4EtYNCYOqZEMz/x/JC6AnONJqK3hw1MQ+f1YlT2LbkzcvXCSRtDkp4EcDiyfxo0cGO/s/UTCPv56+qpQLzqyMr0d/rvNqTPx6fzhkP5fD3uwr2D+8MrjpCrEtpMtCUdZn9iAd9649IGr3OBhBWLUR1e3QWynyyT5D3XWBewmsgMZ3R5JIcO+78P/WEkgFngNqgPEUAWxj26lfG4ZwXYYMOKbqGUPGlhN3W8RJw0YE+c"
   },
-  "published_at": "2026-11-27T20:03:57Z",
+  "published_at": "2026-11-29T13:57:45Z",
   "status": "stable"
 }
