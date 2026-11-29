@@ -29,7 +29,8 @@ final class QuotesServiceProvider extends AbstractServiceProvider
         $this->singleton(QuoteService::class, function (): QuoteService {
             return new QuoteService(
                 $this->app()->get(QuoteRepository::class),
-                $this->app()->get(QuoteConfigurationStore::class)
+                $this->app()->get(QuoteConfigurationStore::class),
+                $this->app()->get(ConnectionManager::class)->connection(),
             );
         });
         $this->singleton(QuotePdfService::class, function (): QuotePdfService {
