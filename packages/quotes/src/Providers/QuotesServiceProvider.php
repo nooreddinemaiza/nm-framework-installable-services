@@ -13,6 +13,7 @@ use Core\Translation\TranslatorInterface;
 use NM\Services\Quotes\Quotes\QuoteAttachmentService;
 use NM\Services\Quotes\Quotes\QuoteConfigurationStore;
 use NM\Services\Quotes\Quotes\QuoteCatalogService;
+use NM\Services\Quotes\Quotes\QuoteCustomerAccess;
 use NM\Services\Quotes\Quotes\QuotePdfService;
 use NM\Services\Quotes\Quotes\QuoteRepository;
 use NM\Services\Quotes\Quotes\QuoteResponseService;
@@ -46,6 +47,7 @@ final class QuotesServiceProvider extends AbstractServiceProvider
             );
         });
         $this->singleton(QuoteRepository::class, static fn(): QuoteRepository => new QuoteRepository());
+        $this->singleton(QuoteCustomerAccess::class, static fn(): QuoteCustomerAccess => new QuoteCustomerAccess());
         $this->singleton(QuoteCatalogService::class, function (): QuoteCatalogService {
             return new QuoteCatalogService($this->app()->get(ConnectionManager::class)->connection());
         });
