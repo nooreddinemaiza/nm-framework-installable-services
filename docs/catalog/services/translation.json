@@ -2,10 +2,10 @@
   "manifest_version": 1,
   "id": "translation",
   "name": "Translation",
-  "description": "Visitor language selection and French and Moroccan Arabic interface translations.",
+  "description": "Extensible, namespaced translations with locale-aware language selection and formatting.",
   "author": "nooreddinemaiza",
   "repository": "https://github.com/nooreddinemaiza/nm-framework-installable-services",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "framework": {
     "min_version": "3.0.1",
     "max_version": null
@@ -20,16 +20,16 @@
     "routes": true,
     "migrations": false,
     "views": true,
-    "config": false,
+    "config": true,
     "resources": true
   },
   "package": {
     "type": "zip",
-    "url": "https://github.com/nooreddinemaiza/nm-framework-installable-services/releases/download/translation-v1.0.0/translation-1.0.0.zip",
-    "sha256": "8f84123dba05b460f1b780b54a5dd6a4bf96be3c6fa7495d163af6241485263e",
+    "url": "https://github.com/nooreddinemaiza/nm-framework-installable-services/releases/download/translation-v1.1.0/translation-1.1.0.zip",
+    "sha256": "60e91403fb1ddd416c986d5b0b54fef4c24ab42343009e146a95357e784d18b4",
     "key_id": "hello-release-2026",
-    "signature": "apoyx6qZurs6WLjVTln9NOBs6tZCz9404Da1c1yTH0kgIQVdgbzpfUggl85Bz7NxTLzo1OrIyDqtIvao0cKugPZxZqHbXJmUo7zzt6YOYcGIGfFbKAYJimSgNzss9syy3scvJkD6dbHsLH8J44WgPddW/x+VGG+Gk0rNeOYeG1yOGrVaTpTOWJd9D7/+FcbEnoTseiu8Fj3aSLsAj2rWhn04AhVg1Y3T5M76LJKlsl5Pqht+cjnpUZ6WemSff5zvF85iYK0VFeyKZYbO3QIY7h/DGlVG/CmveYRUqdzN+PEzCnKvanMDJDM6TLnQqMQW6OTV9BoU+vhtKoHqmxtVI0AuqNwgv2a2l3dHrt/oS4M0WAn7gD/t1ATtZr4E0BnCIOK+rCHPnm9hJQaGQ2XokRpGd1rmFClHG30nVhley2peHMWnK7l1ObHkprrfAvrC2Toj4l2YflhBeys4WVSD03fPTUpjRWNP6bozfSiMMBva0fn3DwIUJce6actfwT0W"
+    "signature": "A96P5GOGS2HiDH50cULaBRZJbMAHeF+RJ1AjjRMW5gjSeLvs7PuffU4RZOhPwPI2MBaUCHhIrqr0NleCw/3sod3NQey+08sp6bHsqGGoGmqq7m1xopMIZINX8pPTcoH35GVTldMgCGEKWNKG5harpvO6KkfA9Owq3FgoWSjSpgtd6NbTgXgwIQ5OIuu9W4ffeVGTPMlw8vhkpl3LAA1L6BYAohg/wChKRgV/P6ZqeBI+s+1dLL2cHiH4YnBtFiHt9ZuZZmu/hpU2r2Jw6oC0QDrpPQbldpF9ajoBMpJ4VeA2cCWB5GKv7A+WJHUXBC0tX5DwuZnyRDFqwe9ptKBxHYsuuscJp1s0nfAZnTMMOYl0hLL2B0ew0bzNH7TptJYaHZluUGEOd04W32F7IczKHPxDEHoR7N3m/Dt2e4FLzqTGF12CMk/fTf7mDincaVroVvbW8bicTZgMF65dN4DqOKtxr7eMDIQ9KuwqAgKCJn7tNxlGUYF45G0HRF8NcsQL"
   },
-  "published_at": "2026-11-22T22:26:27Z",
+  "published_at": "2026-11-29T20:52:32Z",
   "status": "stable"
 }
