@@ -4,10 +4,9 @@ declare(strict_types=1);
 
 namespace NM\Services\Quotes\Quotes;
 
-use NM\Services\InventoryService\Models\CatalogProduct;
-use NM\Services\InventoryService\Models\CatalogVariant;
 use NM\Services\Quotes\Models\QuoteRecord;
 use NM\Services\Quotes\Models\QuoteItemRecord;
+use NM\Services\Quotes\Models\QuoteCatalogItem;
 use NM\Services\Quotes\Quotes\Domain\QuoteState;
 use Core\Database\Connection;
 use InvalidArgumentException;
@@ -68,6 +67,19 @@ final class QuoteService
         if (!preg_match('/^[A-Z]{3}$/D', $currency)) {
             throw new InvalidArgumentException('Devise invalide.');
         }
+        $desiredDate = $this->dateOnly($data['desired_date'] ?? null);
+        $budgetValue = $data['customer_budget'] ?? null;
+        $budget = null;
+        if ($budgetValue !== null && $budgetValue !== '') {
+            $budget = filter_var($budgetValue, FILTER_VALIDATE_FLOAT);
+            if ($budget === false || !is_finite((float) $budget) || $budget < 0) {
+                throw new InvalidArgumentException('Le budget estimé est invalide.');
+            }
+        }
+        $source = trim((string) ($data['source'] ?? 'catalog'));
+        if ($source !== '' && strlen($source) > 40) {
+            throw new InvalidArgumentException('La source de la demande est invalide.');
+        }
 
         $normalizedItems = [];
         foreach ($items as $item) {
@@ -85,7 +97,10 @@ final class QuoteService
             $totals,
             $normalizedItems,
             $validityDays,
-            $userId
+            $userId,
+            $desiredDate,
+            $budget,
+            $source,
         ): QuoteRecord {
             $quote = $this->repository->create([
                 'reference' => $this->reference(),
@@ -95,6 +110,9 @@ final class QuoteService
                 'customer_phone' => $customerPhone !== '' ? $customerPhone : null,
                 'customer_company' => trim((string) ($data['customer_company'] ?? '')) ?: null,
                 'customer_address' => trim((string) ($data['customer_address'] ?? '')) ?: null,
+                'desired_date' => $desiredDate,
+                'customer_budget' => $budget === null ? null : number_format((float) $budget, 2, '.', ''),
+                'source' => $source !== '' ? $source : null,
                 'status' => QuoteState::PENDING,
                 'currency' => $currency,
                 'subtotal' => $totals['subtotal'],
@@ -125,6 +143,7 @@ final class QuoteService
     public function transition(QuoteRecord $quote, string $status, ?int $userId = null): QuoteRecord
     {
         $from = (string) $quote->getAttribute('status');
+        $status = QuoteState::canonical($status);
         if (!QuoteState::allows($from, $status)) {
             throw new InvalidArgumentException("Transition du devis interdite : {$from} -> {$status}.");
         }
@@ -151,6 +170,7 @@ final class QuoteService
         foreach ([
             'customer_name', 'customer_email', 'customer_phone', 'customer_company',
             'customer_address', 'customer_note', 'internal_note', 'currency',
+            'desired_date', 'customer_budget', 'source',
         ] as $field) {
             if (array_key_exists($field, $data)) {
                 if (!is_scalar($data[$field])) {
@@ -183,6 +203,24 @@ final class QuoteService
         if (array_key_exists('currency', $attributes)) {
             if ($attributes['currency'] === null) {
                 throw new InvalidArgumentException('Devise invalide.');
+            }
+            if (array_key_exists('desired_date', $attributes)) {
+                $attributes['desired_date'] = $this->dateOnly($attributes['desired_date']);
+            }
+            if (array_key_exists('customer_budget', $attributes)) {
+                $budget = $attributes['customer_budget'];
+                if ($budget === null || $budget === '') {
+                    $attributes['customer_budget'] = null;
+                } else {
+                    $number = filter_var($budget, FILTER_VALIDATE_FLOAT);
+                    if ($number === false || !is_finite((float) $number) || $number < 0) {
+                        throw new InvalidArgumentException('Le budget estimé est invalide.');
+                    }
+                    $attributes['customer_budget'] = number_format((float) $number, 2, '.', '');
+                }
+            }
+            if (isset($attributes['source']) && strlen((string) $attributes['source']) > 40) {
+                throw new InvalidArgumentException('La source de la demande est invalide.');
             }
             $attributes['currency'] = strtoupper((string) $attributes['currency']);
             if (!preg_match('/^[A-Z]{3}$/D', (string) $attributes['currency'])) {
@@ -292,39 +330,43 @@ final class QuoteService
     public function searchCatalog(?string $term, ?int $categoryId, ?int $brandId, int $limit = 20): array
     {
         $limit = max(1, min(100, $limit));
-        $query = CatalogProduct::query()->where('status', '=', 'active');
+        $query = QuoteCatalogItem::query()->where('status', '=', 'active');
         $term = trim((string) $term);
         if ($term !== '') {
-            $query->where('name', 'LIKE', '%' . $term . '%');
+            $query->where(function ($builder) use ($term): void {
+                $builder->where('name', 'LIKE', '%' . $term . '%')
+                    ->orWhere('reference', 'LIKE', '%' . $term . '%');
+            });
         }
         if ($categoryId !== null) {
             $query->where('category_id', '=', $categoryId);
         }
-        if ($brandId !== null) {
-            $query->where('brand_id', '=', $brandId);
-        }
-        $products = $query->select('id', 'name', 'description', 'category_id', 'brand_id')
+        $products = $query->select(
+            'id',
+            'item_type',
+            'name',
+            'description',
+            'reference',
+            'price_mode',
+            'indicative_price',
+            'currency'
+        )
             ->orderBy('name')
             ->limit($limit)
             ->get();
 
-        $results = [];
-        foreach ($products as $product) {
-            $variant = CatalogVariant::query()
-                ->where('product_id', '=', (int) $product->getAttribute('id'))
-                ->where('status', '=', 'active')
-                ->orderBy('is_default', 'DESC')
-                ->orderBy('id')
-                ->first();
-            $results[] = [
+        return array_map(static function (QuoteCatalogItem $product): array {
+            return [
                 'id' => (int) $product->getAttribute('id'),
+                'item_type' => (string) $product->getAttribute('item_type'),
                 'name' => (string) $product->getAttribute('name'),
                 'description' => (string) ($product->getAttribute('description') ?? ''),
-                'reference' => $variant instanceof CatalogVariant ? (string) $variant->getAttribute('sku') : null,
-                'unit_price' => $variant instanceof CatalogVariant ? (string) $variant->getAttribute('price') : '0.00',
+                'reference' => $product->getAttribute('reference'),
+                'price_mode' => (string) $product->getAttribute('price_mode'),
+                'unit_price' => (string) ($product->getAttribute('indicative_price') ?? '0.00'),
+                'currency' => (string) $product->getAttribute('currency'),
             ];
-        }
-        return $results;
+        }, $products);
     }
 
     /** @param array<string, mixed> $item */
@@ -342,6 +384,19 @@ final class QuoteService
         $productId = $existingItem !== null
             ? (int) ($existingItem->getAttribute('item_id') ?? 0)
             : (isset($item['item_id']) ? (int) $item['item_id'] : 0);
+        $catalogItemId = $existingItem !== null
+            ? (int) ($existingItem->getAttribute('catalog_item_id') ?? 0)
+            : (int) ($item['catalog_item_id'] ?? 0);
+        if ($catalogItemId < 1 && $productId > 0) {
+            $legacyCatalogItem = QuoteCatalogItem::query()
+                ->where('source_product_id', '=', $productId)
+                ->first();
+            if ($legacyCatalogItem instanceof QuoteCatalogItem) {
+                $catalogItemId = (int) $legacyCatalogItem->getAttribute('id');
+            } else {
+                $catalogItemId = $productId;
+            }
+        }
         $name = $existingItem !== null
             ? trim((string) $existingItem->getAttribute('item_name'))
             : trim((string) ($item['item_name'] ?? $item['name'] ?? ''));
@@ -356,30 +411,20 @@ final class QuoteService
             FILTER_VALIDATE_FLOAT,
         );
 
-        if ($existingItem === null && $productId > 0) {
-            $product = CatalogProduct::query()
-                ->where('id', '=', $productId)
+        if ($existingItem === null && $catalogItemId > 0) {
+            $product = QuoteCatalogItem::query()
+                ->where('id', '=', $catalogItemId)
                 ->where('status', '=', 'active')
                 ->first();
-            if (!$product instanceof CatalogProduct) {
+            if (!$product instanceof QuoteCatalogItem) {
                 throw new InvalidArgumentException('Un produit ou service sélectionné n’est plus disponible.');
             }
-            $variant = CatalogVariant::query()
-                ->where('product_id', '=', $productId)
-                ->where('status', '=', 'active')
-                ->orderBy('is_default', 'DESC')
-                ->orderBy('id')
-                ->first();
             $name = trim((string) $product->getAttribute('name'));
             $description = trim((string) ($product->getAttribute('description') ?? '')) ?: $description;
-            $itemReference = $variant instanceof CatalogVariant
-                ? (string) $variant->getAttribute('sku')
-                : ((trim((string) ($product->getAttribute('sku') ?? '')) !== '') 
-                    ? trim((string) $product->getAttribute('sku'))
-                    : null);
-            $price = $variant instanceof CatalogVariant
-                ? filter_var($variant->getAttribute('price'), FILTER_VALIDATE_FLOAT)
-                : 0.0;
+            $itemReference = trim((string) ($product->getAttribute('reference') ?? '')) ?: null;
+            $price = $price === false || $price === null
+                ? (float) ($product->getAttribute('indicative_price') ?? 0)
+                : $price;
         }
         if ($name === '' || strlen($name) > 190) {
             throw new InvalidArgumentException('Le nom d’une ligne est invalide.');
@@ -421,8 +466,14 @@ final class QuoteService
         return [
             'item_type' => $existingItem !== null
                 ? (string) $existingItem->getAttribute('item_type')
-                : (string) ($item['item_type'] ?? 'product'),
+                : (isset($product) && $product instanceof QuoteCatalogItem
+                    ? (string) $product->getAttribute('item_type')
+                    : (string) ($item['item_type'] ?? 'product')),
             'item_id' => $productId > 0 ? $productId : null,
+            'catalog_item_id' => $catalogItemId > 0 ? $catalogItemId : null,
+            'options_snapshot' => $existingItem !== null
+                ? $existingItem->getAttribute('options_snapshot')
+                : ($item['options_snapshot'] ?? null),
             'item_reference' => $itemReference,
             'item_name' => $name,
             'description' => $description,
@@ -461,6 +512,21 @@ final class QuoteService
     private function roundMoney(float $value): float
     {
         return round($value, 2, PHP_ROUND_HALF_UP);
+    }
+
+    private function dateOnly(mixed $value): ?string
+    {
+        if ($value === null || $value === '') {
+            return null;
+        }
+        if (!is_string($value) || preg_match('/^\d{4}-\d{2}-\d{2}$/D', $value) !== 1) {
+            throw new InvalidArgumentException('La date souhaitée est invalide.');
+        }
+        $date = \DateTimeImmutable::createFromFormat('!Y-m-d', $value);
+        if ($date === false || $date->format('Y-m-d') !== $value) {
+            throw new InvalidArgumentException('La date souhaitée est invalide.');
+        }
+        return $value;
     }
 
     private function isExpired(QuoteRecord $quote): bool
