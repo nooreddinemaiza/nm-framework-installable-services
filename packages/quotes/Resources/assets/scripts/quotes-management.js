@@ -25,6 +25,10 @@
         const canManageResponses = root.dataset.canManageResponses === '1';
         const canSendEmail = root.dataset.canSendEmail === '1';
         const pdfEnabled = root.dataset.pdfEnabled === '1';
+        const csvEnabled = root.dataset.csvEnabled === '1';
+        const canDelete = root.dataset.canDelete === '1';
+        const canExportPdf = root.dataset.canExportPdf === '1';
+        const canExportCsv = root.dataset.canExportCsv === '1';
         let page = 1;
         let pages = 1;
         let currentQuote = null;
@@ -118,12 +122,53 @@
                 appendCell(row, formatMoney(quote.total, quote.currency), 'text-right font-semibold tabular-nums');
                 const actionCell = document.createElement('td');
                 actionCell.className = 'px-4 py-3 text-right';
-                const openButton = document.createElement('button');
-                openButton.type = 'button';
-                openButton.className = 'rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-bold text-slate-800 transition hover:border-[#10302c] hover:text-[#10302c] dark:border-slate-700 dark:text-slate-200';
-                openButton.textContent = 'Ouvrir';
-                openButton.addEventListener('click', () => loadDetail(quote.id));
-                actionCell.append(openButton);
+                const actions = document.createElement('div');
+                actions.className = 'flex min-w-[35rem] flex-wrap justify-end gap-1.5';
+                const addAction = (label, onClick, destructive = false) => {
+                    const button = document.createElement('button');
+                    button.type = 'button';
+                    button.className = destructive
+                        ? 'rounded-md border border-red-300 px-2.5 py-1.5 text-xs font-bold text-red-700 transition hover:bg-red-50 dark:border-red-900 dark:text-red-300 dark:hover:bg-red-950'
+                        : 'rounded-md border border-slate-300 px-2.5 py-1.5 text-xs font-bold text-slate-800 transition hover:border-[#10302c] hover:text-[#10302c] dark:border-slate-700 dark:text-slate-200';
+                    button.textContent = label;
+                    button.addEventListener('click', onClick);
+                    actions.append(button);
+                };
+                const addExport = (label, endpoint) => {
+                    const link = document.createElement('a');
+                    link.href = endpoint + '?id=' + encodeURIComponent(quote.id);
+                    link.className = 'rounded-md border border-slate-300 px-2.5 py-1.5 text-xs font-bold text-slate-800 transition hover:border-[#10302c] hover:text-[#10302c] dark:border-slate-700 dark:text-slate-200';
+                    link.textContent = label;
+                    actions.append(link);
+                };
+
+                addAction('Ouvrir', () => loadDetail(quote.id));
+                if (canUpdate) addAction('Modifier', () => loadDetail(quote.id, 'edit'));
+                if (canUpdate && canSendEmail) addAction('Écrire au client', () => loadDetail(quote.id, 'email'));
+                if (canManageResponses) addAction('Préparer une proposition', () => loadDetail(quote.id, 'response'));
+                if (pdfEnabled && canExportPdf) addExport('PDF', '/dashboard/quotes/pdf');
+                if (csvEnabled && canExportCsv) addExport('CSV', '/dashboard/quotes/csv');
+                if (canDelete) {
+                    addAction('Supprimer', async (event) => {
+                        if (!window.confirm(`Supprimer définitivement le devis ${quote.reference || ''} et ses pièces jointes ?`)) return;
+                        const button = event.currentTarget;
+                        button.disabled = true;
+                        try {
+                            const result = await apiPost('/dashboard/quotes/delete', { id: quote.id });
+                            if (!result.success) throw new Error(result.error || 'Impossible de supprimer le devis.');
+                            if (Number(currentQuote?.id) === Number(quote.id) && dialog?.open) dialog.close();
+                            setMessage(feedback, result.message || 'Le devis a été supprimé.');
+                            await loadList();
+                        } catch (error) {
+                            if (errorBox) {
+                                errorBox.textContent = error?.message || 'Impossible de supprimer le devis.';
+                                errorBox.hidden = false;
+                            }
+                            button.disabled = false;
+                        }
+                    }, true);
+                }
+                actionCell.append(actions);
                 row.append(actionCell);
                 rows.append(row);
             });
@@ -266,7 +311,7 @@
                 summary.append(title, total);
                 const actions = document.createElement('div');
                 actions.className = 'flex gap-2';
-                if (pdfEnabled) {
+                if (pdfEnabled && canExportPdf) {
                     const pdf = document.createElement('a');
                     pdf.href = '/dashboard/quotes/response-pdf?' + new URLSearchParams({
                         quote_id: String(currentQuote.id),
@@ -518,7 +563,7 @@
             if (dialog && !dialog.open) dialog.showModal();
         };
 
-        const loadDetail = async (id) => {
+        const loadDetail = async (id, action = 'open') => {
             try {
                 const response = await fetch('/dashboard/quotes/detail?id=' + encodeURIComponent(id), {
                     headers: { Accept: 'application/json' },
@@ -533,6 +578,14 @@
                     payload.data.attachments || [],
                     payload.data.responses || [],
                 );
+                if (action === 'edit' && canUpdate) {
+                    beginEdit();
+                } else if (action === 'email' && canUpdate && canSendEmail) {
+                    if (detailPanel) detailPanel.hidden = true;
+                    if (emailForm) emailForm.hidden = false;
+                } else if (action === 'response' && canManageResponses) {
+                    openResponse();
+                }
             } catch (error) {
                 if (errorBox) {
                     errorBox.textContent = error?.message || 'Impossible de charger le devis.';
@@ -647,81 +700,80 @@
                     id: currentQuote.id,
                     status: control.value,
                 });
-
-                responseForm?.addEventListener('submit', async (event) => {
-                    event.preventDefault();
-                    if (!currentQuote || !canManageResponses) return;
-                    if (!responseForm.reportValidity()) return;
-                    const button = responseForm.querySelector('button[type="submit"]');
-                    button.disabled = true;
-                    setMessage(responseForm.querySelector('[data-quote-response-feedback]'), 'Enregistrement du brouillon…');
-                    try {
-                        const formData = new FormData(responseForm);
-                        const lines = currentItems.map((requestLine) => {
-                            const values = {};
-                            responseForm.querySelectorAll('[data-request-line-id]').forEach((field) => {
-                                if (field.dataset.requestLineId === String(requestLine.id)) {
-                                    values[field.dataset.responseField] = field.value;
-                                }
-                            });
-                            return { request_line_id: requestLine.id, ...values };
-                        });
-                        const result = await apiPost('/dashboard/quotes/responses/save', {
-                            quote_id: currentQuote.id,
-                            response_id: formData.get('response_id') || null,
-                            currency: formData.get('currency'),
-                            valid_until: formData.get('valid_until'),
-                            terms: formData.get('terms'),
-                            lines,
-                        });
-                        if (!result.success || !result.data?.id) {
-                            throw new Error(result.error || 'Impossible d’enregistrer le brouillon.');
-                        }
-                        responseForm.elements.namedItem('response_id').value = String(result.data.id);
-                        const sendButton = responseForm.querySelector('[data-quote-send-response]');
-                        if (sendButton) {
-                            sendButton.hidden = !canSendEmail;
-                            sendButton.disabled = !canSendEmail;
-                        }
-                        setMessage(responseForm.querySelector('[data-quote-response-feedback]'), 'Brouillon enregistré. Vous pouvez encore le modifier ou l’envoyer.');
-                        await loadList();
-                    } catch (error) {
-                        setMessage(responseForm.querySelector('[data-quote-response-feedback]'), error?.message || 'Impossible d’enregistrer le brouillon.', true);
-                    } finally {
-                        button.disabled = false;
-                    }
-                });
-
-                responseForm?.querySelector('[data-quote-send-response]')?.addEventListener('click', async () => {
-                    if (!currentQuote || !canManageResponses || !canSendEmail) return;
-                    const responseId = responseForm.elements.namedItem('response_id').value;
-                    if (!responseId) {
-                        setMessage(responseForm.querySelector('[data-quote-response-feedback]'), 'Enregistrez d’abord le brouillon.', true);
-                        return;
-                    }
-                    const button = responseForm.querySelector('[data-quote-send-response]');
-                    button.disabled = true;
-                    setMessage(responseForm.querySelector('[data-quote-response-feedback]'), 'Envoi en cours…');
-                    try {
-                        const result = await apiPost('/dashboard/quotes/responses/send', {
-                            quote_id: currentQuote.id,
-                            response_id: responseId,
-                        });
-                        if (!result.success) throw new Error(result.error || 'La proposition n’a pas pu être envoyée.');
-                        await loadDetail(currentQuote.id);
-                        await loadList();
-                        setMessage(feedback, result.message || 'Proposition envoyée.');
-                    } catch (error) {
-                        setMessage(responseForm.querySelector('[data-quote-response-feedback]'), error?.message || 'La proposition n’a pas pu être envoyée.', true);
-                    } finally {
-                        button.disabled = false;
-                    }
-                });
                 if (!result.success) throw new Error(result.error || 'Impossible de modifier le statut.');
                 await loadDetail(currentQuote.id);
                 await loadList();
             } catch (error) {
                 setMessage(dialog.querySelector('[data-quote-status-feedback]'), error?.message || 'Impossible de modifier le statut.', true);
+            }
+        });
+
+        responseForm?.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            if (!currentQuote || !canManageResponses || !responseForm.reportValidity()) return;
+            const button = responseForm.querySelector('button[type="submit"]');
+            button.disabled = true;
+            setMessage(responseForm.querySelector('[data-quote-response-feedback]'), 'Enregistrement du brouillon…');
+            try {
+                const formData = new FormData(responseForm);
+                const lines = currentItems.map((requestLine) => {
+                    const values = {};
+                    responseForm.querySelectorAll('[data-request-line-id]').forEach((field) => {
+                        if (field.dataset.requestLineId === String(requestLine.id)) {
+                            values[field.dataset.responseField] = field.value;
+                        }
+                    });
+                    return { request_line_id: requestLine.id, ...values };
+                });
+                const result = await apiPost('/dashboard/quotes/responses/save', {
+                    quote_id: currentQuote.id,
+                    response_id: formData.get('response_id') || null,
+                    currency: formData.get('currency'),
+                    valid_until: formData.get('valid_until'),
+                    terms: formData.get('terms'),
+                    lines,
+                });
+                if (!result.success || !result.data?.id) {
+                    throw new Error(result.error || 'Impossible d’enregistrer le brouillon.');
+                }
+                responseForm.elements.namedItem('response_id').value = String(result.data.id);
+                const sendButton = responseForm.querySelector('[data-quote-send-response]');
+                if (sendButton) {
+                    sendButton.hidden = !canSendEmail;
+                    sendButton.disabled = !canSendEmail;
+                }
+                setMessage(responseForm.querySelector('[data-quote-response-feedback]'), 'Brouillon enregistré. Vous pouvez encore le modifier ou l’envoyer.');
+                await loadList();
+            } catch (error) {
+                setMessage(responseForm.querySelector('[data-quote-response-feedback]'), error?.message || 'Impossible d’enregistrer le brouillon.', true);
+            } finally {
+                button.disabled = false;
+            }
+        });
+
+        responseForm?.querySelector('[data-quote-send-response]')?.addEventListener('click', async () => {
+            if (!currentQuote || !canManageResponses || !canSendEmail) return;
+            const responseId = responseForm.elements.namedItem('response_id').value;
+            if (!responseId) {
+                setMessage(responseForm.querySelector('[data-quote-response-feedback]'), 'Enregistrez d’abord le brouillon.', true);
+                return;
+            }
+            const button = responseForm.querySelector('[data-quote-send-response]');
+            button.disabled = true;
+            setMessage(responseForm.querySelector('[data-quote-response-feedback]'), 'Envoi en cours…');
+            try {
+                const result = await apiPost('/dashboard/quotes/responses/send', {
+                    quote_id: currentQuote.id,
+                    response_id: responseId,
+                });
+                if (!result.success) throw new Error(result.error || 'La proposition n’a pas pu être envoyée.');
+                await loadDetail(currentQuote.id);
+                await loadList();
+                setMessage(feedback, result.message || 'Proposition envoyée.');
+            } catch (error) {
+                setMessage(responseForm.querySelector('[data-quote-response-feedback]'), error?.message || 'La proposition n’a pas pu être envoyée.', true);
+            } finally {
+                button.disabled = false;
             }
         });
 
