@@ -221,8 +221,27 @@ final class QuoteResponseService
             ->orderBy('version', 'DESC')
             ->first();
         if ($latest !== null) {
-            $latest->update(['status' => 'accepted']);
+            $this->acceptSentResponse($quoteId, (int) $latest->getAttribute('id'));
         }
+    }
+
+    public function acceptSentResponse(int $quoteId, int $responseId): void
+    {
+        $this->connection->transaction(function () use ($quoteId, $responseId): void {
+            $accepted = QuoteResponse::query()
+                ->where('id', '=', $responseId)
+                ->where('quote_id', '=', $quoteId)
+                ->where('status', '=', 'sent')
+                ->update(['status' => 'accepted']);
+            if ($accepted !== 1) {
+                throw new InvalidArgumentException('Cette proposition n’est plus disponible pour acceptation.');
+            }
+
+            QuoteResponse::query()
+                ->where('quote_id', '=', $quoteId)
+                ->where('status', '=', 'sent')
+                ->update(['status' => 'rejected']);
+        });
     }
 
     private function number(mixed $value, string $label, float $minimum): float
