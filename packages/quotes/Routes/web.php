@@ -113,8 +113,11 @@ $router->get('/quotes', static fn() => new \Core\Http\RedirectResponse('/quotes/
 $router->get('/quotes/catalog', fn(Request $request) => $resolvePublicController(true)->catalog($request));
 $router->get('/quotes/catalog/{slug}', fn(Request $request, string $slug) => $resolvePublicController(true)->detail($slug));
 $router->get('/quotes/cart', fn() => $resolvePublicController(true)->cartPage());
+$router->post('/quotes/cart/add', fn(Request $request) => $resolvePublicController()->addCartItemFallback($request))
+    ->middleware(CsrfMiddleware::class);
 $router->get('/quotes/request', fn() => $resolvePublicController(true)->requestPage());
 $router->get('/quotes/request/{reference}/confirmation', fn(Request $request, string $reference) => $resolvePublicController(true)->confirmation($reference));
+$router->get('/api/quotes/catalog-item/{id}', fn(Request $request, string $id) => $resolvePublicController()->itemData($id));
 $router->get('/api/quotes/cart', fn() => $resolvePublicController()->cartData());
 $router->post('/api/quotes/cart', fn(Request $request) => $resolvePublicController()->addCartItem($request))
     ->middleware(CsrfMiddleware::class);
