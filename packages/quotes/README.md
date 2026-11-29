@@ -1,6 +1,6 @@
 # Gestion des devis
 
-Service indépendant `quotes` — version `1.1.4`. Il fournit un catalogue de
+Service indépendant `quotes` — version `1.1.5`. Il fournit un catalogue de
 produits, services et forfaits, un parcours public de demande, ainsi que des
 outils administratifs de suivi et de réponse commerciale versionnée.
 
