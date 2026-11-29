@@ -44,6 +44,11 @@ $router->prefix('dashboard/')
             ->group(function (Router $router) use ($resolveController): void {
                 $router->get('', fn(Request $request) => $resolveController(true)->index($request));
                 $router->get('/data', fn(Request $request) => $resolveController()->data($request));
+                $router->get('/detail', fn(Request $request) => $resolveController()->detail($request));
+                $router->post('/update', fn(Request $request) => $resolveController()->update($request))
+                    ->middleware(CsrfMiddleware::class);
+                $router->post('/email', fn(Request $request) => $resolveController()->email($request))
+                    ->middleware(CsrfMiddleware::class);
                 $router->post('/status', fn(Request $request) => $resolveController()->updateStatus($request))
                     ->middleware(CsrfMiddleware::class);
                 $router->get('/pdf', fn(Request $request) => $resolveController()->pdf($request));
