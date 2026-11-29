@@ -3,7 +3,7 @@
   "id": "page-management",
   "name": "Page Management",
   "description": "Gestion de pages publiques, templates, sections, blocs, menus, SEO et révisions.",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "author": "nooreddinemaiza",
   "namespace": "NM\\Services\\PageManagement",
   "provider": "NM\\Services\\PageManagement\\Providers\\PageManagementServiceProvider",
@@ -23,6 +23,7 @@
   "components": {
     "routes": true,
     "migrations": true,
+    "seeders": true,
     "views": true,
     "config": false,
     "resources": true
