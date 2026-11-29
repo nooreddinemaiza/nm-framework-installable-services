@@ -22,6 +22,8 @@ final class PermissionsSeeder extends Seeder
         'quotes.view_history' => 'Consulter l’historique des devis.',
         'quotes.manage_items' => 'Ajouter ou supprimer les lignes d’un devis.',
         'quotes.manage_internal_notes' => 'Gérer les notes internes des devis.',
+        'quotes.catalog.manage' => 'Gérer le catalogue public des devis.',
+        'quotes.manage_responses' => 'Créer et envoyer les versions chiffrées des devis.',
     ];
 
     public function run(): void
