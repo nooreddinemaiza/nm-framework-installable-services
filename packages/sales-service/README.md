@@ -15,6 +15,8 @@ services, les contrôleurs, les routes, les vues et les scripts utilisés par
 l’application. Il attend aussi le socle hôte partagé pour l’authentification,
 les utilisateurs, les permissions, la navigation et le courrier (`App\Models\User`,
 `App\Helpers\NavbarFactory`, `App\Services\Mail`).
+Le seeder `Database/Seeders/PermissionsSeeder.php` déclare les permissions
+`sales.orders.*` et les attribue aux rôles super-administrateur et administrateur.
 
 Le runtime historique et son catalogue de services ne sont pas modifiés dans
 cette étape. Les migrations sont incluses dans l’archive du paquet et seront
