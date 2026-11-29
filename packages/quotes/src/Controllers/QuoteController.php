@@ -23,6 +23,7 @@ use App\Helpers\NavbarFactory;
 use NM\Services\Quotes\Quotes\QuoteConfigurationStore;
 use NM\Services\Quotes\Quotes\QuoteAttachmentService;
 use NM\Services\Quotes\Quotes\QuoteCatalogService;
+use NM\Services\Quotes\Quotes\QuoteCustomerAccess;
 use NM\Services\Quotes\Quotes\QuoteResponseService;
 use InvalidArgumentException;
 use RuntimeException;
@@ -39,6 +40,7 @@ final class QuoteController extends Controller
         private readonly QuoteCatalogService $catalog,
         private readonly QuoteResponseService $responses,
         private readonly QuoteAttachmentService $attachments,
+        private readonly QuoteCustomerAccess $customerAccess,
         private readonly Connection $connection,
         private readonly ?ViewFactory $factory = null,
     ) {
@@ -49,9 +51,14 @@ final class QuoteController extends Controller
         $user = $this->requireQuoteUser(
             'quotes.view',
             'quotes.create',
+            'quotes.update',
             'quotes.manage_responses',
             'quotes.manage_items',
             'quotes.manage_status',
+            'quotes.manage_internal_notes',
+            'quotes.delete',
+            'quotes.export_pdf',
+            'quotes.export_csv',
         );
         $this->assertEnabled();
         if (!$this->factory instanceof ViewFactory) {
@@ -79,6 +86,9 @@ final class QuoteController extends Controller
             'can_manage_internal_notes' => $user->isSuper() || $user->hasPermission('quotes.manage_internal_notes'),
             'can_manage_responses' => $user->isSuper() || $user->hasPermission('quotes.manage_responses'),
             'can_manage_catalog' => $user->isSuper() || $user->hasPermission('quotes.catalog.manage'),
+            'can_delete' => $user->isSuper() || $user->hasPermission('quotes.delete'),
+            'can_export_pdf' => $user->isSuper() || $user->hasPermission('quotes.export_pdf'),
+            'can_export_csv' => $user->isSuper() || $user->hasPermission('quotes.export_csv'),
         ]));
     }
 
@@ -104,14 +114,19 @@ final class QuoteController extends Controller
             $userId = $sessionUserId === null ? null : (int) $sessionUserId;
             $normalizedItems = $this->catalog->normalizePublicItems(array_values($items));
             $uploads = $this->attachments->validateUploads($request->file('attachments'));
-            $quote = $this->connection->transaction(function () use ($data, $normalizedItems, $userId, $uploads): QuoteRecord {
+            [$quote, $customerToken] = $this->connection->transaction(function () use (
+                $data,
+                $normalizedItems,
+                $userId,
+                $uploads,
+            ): array {
                 $created = $this->quotes->create($data, $normalizedItems, $userId);
                 $this->attachments->storeForQuote((int) $created->getAttribute('id'), $uploads);
-                return $created;
+                return [$created, $this->customerAccess->issue($created)];
             });
             $this->session->set('quotes.last_reference', (string) $quote->getAttribute('reference'));
             $this->session->delete('quotes.cart');
-            $notifications = $this->sendNewQuoteNotifications($quote);
+            $notifications = $this->sendNewQuoteNotifications($quote, $customerToken);
             return $this->jsonResponse([
                 'success' => true,
                 'reference' => $quote->getAttribute('reference'),
@@ -165,9 +180,14 @@ final class QuoteController extends Controller
         $user = $this->requireQuoteUser(
             'quotes.view',
             'quotes.create',
+            'quotes.update',
             'quotes.manage_responses',
             'quotes.manage_items',
             'quotes.manage_status',
+            'quotes.manage_internal_notes',
+            'quotes.delete',
+            'quotes.export_pdf',
+            'quotes.export_csv',
         );
         $this->assertEnabled();
         $status = $request->query->getString('status', 'all');
@@ -192,6 +212,7 @@ final class QuoteController extends Controller
 
         $data = array_map(static function (QuoteRecord $quote) use ($user): array {
             $attributes = $quote->toArray();
+            unset($attributes['customer_access_token_hash']);
             if (!$user->isSuper() && !$user->hasPermission('quotes.manage_internal_notes')) {
                 unset($attributes['internal_note']);
             }
@@ -219,6 +240,10 @@ final class QuoteController extends Controller
             'quotes.manage_responses',
             'quotes.manage_items',
             'quotes.manage_status',
+            'quotes.manage_internal_notes',
+            'quotes.delete',
+            'quotes.export_pdf',
+            'quotes.export_csv',
         );
         $this->assertEnabled();
         $id = $request->query->getInt('id');
@@ -228,6 +253,7 @@ final class QuoteController extends Controller
         }
 
         $attributes = $quote->toArray();
+        unset($attributes['customer_access_token_hash']);
         if (!$user->isSuper() && !$user->hasPermission('quotes.manage_internal_notes')) {
             unset($attributes['internal_note']);
         }
@@ -317,6 +343,7 @@ final class QuoteController extends Controller
         try {
             $updated = $this->quotes->update($quote, $attributes, $items, (int) $this->session->getUserId());
             $updatedAttributes = $updated->toArray();
+            unset($updatedAttributes['customer_access_token_hash']);
             if (!$user->isSuper() && !$user->hasPermission('quotes.manage_internal_notes')) {
                 unset($updatedAttributes['internal_note']);
             }
@@ -382,14 +409,24 @@ final class QuoteController extends Controller
         $reference = (string) $quote->getAttribute('reference');
         $text = 'Bonjour ' . (string) $quote->getAttribute('customer_name')
             . ",\n\n{$message}\n\nRéférence de votre devis : {$reference}";
+        $oldAccessHash = $quote->getAttribute('customer_access_token_hash');
+        $customerToken = $this->customerAccess->issue($quote);
+        $verificationUrl = $this->customerAccess->url(
+            (string) $quote->getAttribute('reference'),
+            $customerToken,
+        );
+        $escapedVerificationUrl = htmlspecialchars($verificationUrl, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+        $text = rtrim($text) . "\n\nSuivez votre demande et consultez les propositions : {$verificationUrl}";
         $html = '<p>Bonjour ' . $escapedName . ',</p><p>' . $escapedMessage . '</p>'
             . '<p>Référence de votre devis : <strong>'
             . htmlspecialchars($reference, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')
-            . '</strong></p>';
+            . '</strong></p><p><a href="' . $escapedVerificationUrl
+            . '">Suivre votre demande et consulter les propositions</a></p>';
 
         try {
             $mail->send($mail->make($from, $recipient, $subject, $html, $text));
         } catch (MailException $exception) {
+            $this->restoreCustomerAccessHash($quote, $oldAccessHash);
             return $this->jsonResponse(['success' => false, 'error' => $exception->getMessage()], 422);
         }
 
@@ -489,22 +526,29 @@ final class QuoteController extends Controller
 
         $reference = (string) $quote->getAttribute('reference');
         $version = (int) $response->getAttribute('version');
+        $oldAccessHash = $quote->getAttribute('customer_access_token_hash');
+        $customerToken = $this->customerAccess->issue($quote);
+        $verificationUrl = $this->customerAccess->url($reference, $customerToken);
         $subject = 'Votre proposition ' . $reference . ' — version ' . $version;
         $text = 'Bonjour ' . (string) $quote->getAttribute('customer_name')
             . ",\n\nVeuillez trouver en pièce jointe notre proposition commerciale "
-            . $reference . ' (version ' . $version . ').';
+            . $reference . ' (version ' . $version . ').'
+            . "\n\nConsultez et acceptez votre proposition : {$verificationUrl}";
         $html = '<p>Bonjour ' . htmlspecialchars(
             (string) $quote->getAttribute('customer_name'),
             ENT_QUOTES | ENT_SUBSTITUTE,
             'UTF-8',
         ) . ',</p><p>Veuillez trouver en pièce jointe notre proposition commerciale '
             . '<strong>' . htmlspecialchars($reference, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')
-            . '</strong> (version ' . $version . ').</p>';
+            . '</strong> (version ' . $version . ').</p>'
+            . '<p><a href="' . htmlspecialchars($verificationUrl, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')
+            . '">Consulter et accepter votre proposition</a></p>';
         try {
             $message = $mail->make($from, $recipient, $subject, $html, $text)
                 ->attach($temporaryPath, 'proposition-' . $reference . '-v' . $version . '.pdf', 'application/pdf');
             $mail->send($message);
         } catch (MailException $exception) {
+            $this->restoreCustomerAccessHash($quote, $oldAccessHash);
             return $this->jsonResponse(['success' => false, 'error' => $exception->getMessage()], 422);
         } finally {
             if (is_file($temporaryPath) && !unlink($temporaryPath)) {
@@ -573,6 +617,7 @@ final class QuoteController extends Controller
             'quotes.manage_responses',
             'quotes.manage_items',
             'quotes.manage_status',
+            'quotes.delete',
         );
         $this->assertEnabled();
         $id = filter_var($attachmentId, FILTER_VALIDATE_INT);
@@ -616,14 +661,37 @@ final class QuoteController extends Controller
         }
         $userId = $this->session->getUserId();
         try {
-            $updated = $this->quotes->transition($quote, $status, $userId);
-            if ($status === \NM\Services\Quotes\Quotes\Domain\QuoteState::ACCEPTED) {
-                $this->responses->markAcceptedForQuote((int) $quote->getAttribute('id'));
-            }
-            return $this->jsonResponse(['success' => true, 'data' => $updated->toArray()]);
+            $updated = $this->connection->transaction(function () use ($quote, $status, $userId): QuoteRecord {
+                $updated = $this->quotes->transition($quote, $status, $userId);
+                if ($status === \NM\Services\Quotes\Quotes\Domain\QuoteState::ACCEPTED) {
+                    $this->responses->markAcceptedForQuote((int) $quote->getAttribute('id'));
+                }
+                return $updated;
+            });
+            $attributes = $updated->toArray();
+            unset($attributes['customer_access_token_hash']);
+            return $this->jsonResponse(['success' => true, 'data' => $attributes]);
         } catch (InvalidArgumentException $exception) {
             return $this->jsonResponse(['success' => false, 'error' => $exception->getMessage()], 422);
         }
+    }
+
+    public function delete(Request $request): Response
+    {
+        $this->requireQuoteUser('quotes.delete');
+        $this->assertEnabled();
+        $data = $request->isJson() ? $request->json() : $request->request->all();
+        $id = filter_var($data['id'] ?? null, FILTER_VALIDATE_INT);
+        $quote = $id !== false && $id > 0 ? $this->repository->find((int) $id) : null;
+        if (!$quote instanceof QuoteRecord) {
+            throw new NotFoundHttpException();
+        }
+
+        $attachments = $this->attachments->forQuote((int) $quote->getAttribute('id'));
+        $this->connection->transaction(fn() => $this->repository->delete($quote));
+        $this->attachments->deleteStoredFiles($attachments);
+
+        return $this->jsonResponse(['success' => true, 'message' => 'Le devis a été supprimé définitivement.']);
     }
 
     public function pdf(Request $request): Response
@@ -652,11 +720,17 @@ final class QuoteController extends Controller
         if (!$this->configuration->values()['csv_enabled']) {
             throw new GateException();
         }
-        $id = $request->query->getInt('id');
-        $quote = $id > 0 ? $this->repository->find($id) : null;
-        $quotes = $quote instanceof QuoteRecord
-            ? [$quote]
-            : QuoteRecord::query()->orderBy('created_at', 'DESC')->limit(5000)->get();
+        $requestedId = $request->query->get('id');
+        if ($requestedId !== null && $requestedId !== '') {
+            $id = filter_var($requestedId, FILTER_VALIDATE_INT);
+            $quote = $id !== false && $id > 0 ? $this->repository->find((int) $id) : null;
+            if (!$quote instanceof QuoteRecord) {
+                throw new NotFoundHttpException();
+            }
+            $quotes = [$quote];
+        } else {
+            $quotes = QuoteRecord::query()->orderBy('created_at', 'DESC')->limit(5000)->get();
+        }
 
         $lines = [[
             'Référence', 'Nom', 'E-mail', 'Téléphone', 'Statut', 'Création',
@@ -684,7 +758,7 @@ final class QuoteController extends Controller
     }
 
     /** @return array{customer: string, admin: string} */
-    private function sendNewQuoteNotifications(QuoteRecord $quote): array
+    private function sendNewQuoteNotifications(QuoteRecord $quote, string $customerToken): array
     {
         $mail = new Mail($this->factory);
         if (!$mail->isEnabled()) {
@@ -702,6 +776,7 @@ final class QuoteController extends Controller
         $escapedReference = htmlspecialchars($reference, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
         $confirmationUrl = rtrim((string) env('APP_URL', ''), '/')
             . '/quotes/request/' . rawurlencode($reference) . '/confirmation';
+        $verificationUrl = $this->customerAccess->url($reference, $customerToken);
 
         $customerStatus = 'sent';
         try {
@@ -712,9 +787,12 @@ final class QuoteController extends Controller
                 '<p>Bonjour ' . $escapedName . ',</p><p>Votre demande a bien été enregistrée.</p>'
                     . '<p>Référence : <strong>' . $escapedReference . '</strong></p>'
                     . '<p><a href="' . htmlspecialchars($confirmationUrl, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')
-                    . '">Voir la confirmation</a></p>',
+                    . '">Voir la confirmation</a></p>'
+                    . '<p><a href="' . htmlspecialchars($verificationUrl, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')
+                    . '">Suivre votre demande de devis</a></p>',
                 "Bonjour {$customerName},\n\nVotre demande a bien été enregistrée.\nRéférence : {$reference}\n"
-                    . ($confirmationUrl !== '' ? "\nConfirmation : {$confirmationUrl}" : ''),
+                    . ($confirmationUrl !== '' ? "\nConfirmation : {$confirmationUrl}" : '')
+                    . "\nSuivi de votre demande : {$verificationUrl}",
             ));
         } catch (MailException) {
             $customerStatus = 'failed';
@@ -810,6 +888,16 @@ final class QuoteController extends Controller
     private function assertEnabled(): void
     {
         $this->serviceState->assertEnabled();
+    }
+
+    private function restoreCustomerAccessHash(QuoteRecord $quote, mixed $previousHash): void
+    {
+        if ($previousHash !== null && !is_string($previousHash)) {
+            throw new RuntimeException('Le jeton d’accès client enregistré est invalide.');
+        }
+        if (!$quote->update(['customer_access_token_hash' => $previousHash])) {
+            throw new RuntimeException('Impossible de restaurer l’accès client précédent.');
+        }
     }
 
     private static function csvValue(mixed $value): string
