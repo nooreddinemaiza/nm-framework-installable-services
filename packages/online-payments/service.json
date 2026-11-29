@@ -3,7 +3,7 @@
   "id": "online-payments",
   "name": "Paiements en ligne",
   "description": "Gestion des fournisseurs de paiement, tentatives, notifications, rapprochements et remboursements.",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "author": "nooreddinemaiza",
   "namespace": "NM\\Services\\OnlinePayments",
   "provider": "NM\\Services\\OnlinePayments\\Providers\\OnlinePaymentsServiceProvider",
@@ -25,6 +25,7 @@
   "components": {
     "routes": true,
     "migrations": true,
+    "seeders": true,
     "views": true,
     "config": false,
     "resources": false
