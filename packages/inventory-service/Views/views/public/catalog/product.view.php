@@ -117,7 +117,6 @@ $seoJson = json_encode($seoSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICO
 <script type="application/ld+json"><?= $seoJson ?></script>
 @endpush
 @cdn('scripts', '/dashboard/service-assets/inventory-service/product-showcase.js')
-@cdn('scripts', '/dashboard/service-assets/inventory-service/api-client.js')
 <?php if (($quote_requests_enabled ?? false) === true): ?>
 @cdn('scripts', '/dashboard/service-assets/quotes/quote-request.js')
 <?php endif; ?>
