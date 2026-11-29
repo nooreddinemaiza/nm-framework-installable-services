@@ -6,7 +6,9 @@ Conversations privées et de groupe, messages, accusés de lecture, politiques e
 
 Aucun autre service installable n’est requis. Le framework hôte fournit les
 comptes, groupes, rôles, sessions, permissions et la configuration du relais
-temps réel. Le rôle hôte doit déclarer les permissions `conversations.*`.
+temps réel. Le seeder `Database/Seeders/PermissionsSeeder.php` déclare les
+permissions `conversations.*` et les attribue au super-administrateur, à
+l’administrateur et au modérateur selon les droits de chacun.
 
 Le tableau de bord est disponible sous `/dashboard/conversations`. Les médias
 temporaires restent dans le stockage privé du framework; l’image de remplacement
