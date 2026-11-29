@@ -17,6 +17,7 @@ use Core\Http\Response;
 use Core\Http\SessionInterface;
 use Core\View\ViewFactory;
 use App\Helpers\NavbarFactory;
+use NM\Services\Quotes\Quotes\QuoteConfigurationStore;
 use InvalidArgumentException;
 use RuntimeException;
 
@@ -28,6 +29,7 @@ final class QuoteController extends Controller
         private readonly QuoteRepository $repository,
         private readonly QuotePdfService $pdf,
         private readonly QuoteServiceState $serviceState,
+        private readonly QuoteConfigurationStore $configuration,
         private readonly ?ViewFactory $factory = null,
     ) {
     }
@@ -40,6 +42,7 @@ final class QuoteController extends Controller
             throw new \RuntimeException('La fabrique de vues n’est pas disponible.');
         }
         $this->register_csrf($this->session, 'token');
+        $configuration = $this->configuration->values();
         return new Response($this->factory->renderWithLayout('app', 'dashboard', [
             'title' => 'Devis',
             'csrf_token' => (new \Core\Security\CsrfTokenManager($this->session, self::TOKEN_NAME))->generateToken(),
@@ -50,6 +53,8 @@ final class QuoteController extends Controller
             'activeNavTab' => 'quotes',
             'showHome' => true,
             'breadcrumbs' => [['label' => 'Ventes'], ['label' => 'Devis']],
+            'pdf_enabled' => $configuration['pdf_enabled'],
+            'csv_enabled' => $configuration['csv_enabled'],
         ]));
     }
 
@@ -176,6 +181,9 @@ final class QuoteController extends Controller
     {
         $this->requireQuoteUser('quotes.view', 'quotes.export_pdf');
         $this->assertEnabled();
+        if (!$this->configuration->values()['pdf_enabled']) {
+            throw new GateException();
+        }
         $id = $request->query->getInt('id');
         $quote = $this->repository->find($id);
         if (!$quote instanceof QuoteRecord) {
@@ -192,6 +200,9 @@ final class QuoteController extends Controller
     {
         $this->requireQuoteUser('quotes.view', 'quotes.export_csv');
         $this->assertEnabled();
+        if (!$this->configuration->values()['csv_enabled']) {
+            throw new GateException();
+        }
         $id = $request->query->getInt('id');
         $quote = $id > 0 ? $this->repository->find($id) : null;
         $quotes = $quote instanceof QuoteRecord
