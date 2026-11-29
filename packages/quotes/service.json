@@ -3,7 +3,7 @@
   "id": "quotes",
   "name": "Gestion des devis",
   "description": "Catalogue d’offres, demandes de devis, suivi commercial et propositions chiffrées versionnées.",
-  "version": "1.1.6",
+  "version": "1.1.7",
   "author": "nooreddinemaiza",
   "namespace": "NM\\Services\\Quotes",
   "provider": "NM\\Services\\Quotes\\Providers\\QuotesServiceProvider",
