@@ -5,7 +5,7 @@
   "description": "Conversations privées et de groupe, messages, accusés de lecture, politiques et médias.",
   "author": "nooreddinemaiza",
   "repository": "https://github.com/nooreddinemaiza/nm-framework-installable-services",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "framework": {
     "min_version": "3.0.1",
     "max_version": null
@@ -22,17 +22,18 @@
   "components": {
     "routes": true,
     "migrations": true,
+    "seeders": true,
     "views": true,
     "config": false,
     "resources": true
   },
   "package": {
     "type": "zip",
-    "url": "https://github.com/nooreddinemaiza/nm-framework-installable-services/releases/download/messaging-v1.0.2/messaging-1.0.2.zip",
-    "sha256": "f72619fcc6193fac8b9892ab12298e4856a3cf682ab0ef41a639588afb589f66",
+    "url": "https://github.com/nooreddinemaiza/nm-framework-installable-services/releases/download/messaging-v1.0.3/messaging-1.0.3.zip",
+    "sha256": "5814187bc7ea7bead5187e449c1f6b20c84acdb4b4631546613488c0d766e753",
     "key_id": "hello-release-2026",
-    "signature": "WZ8nzOXlRYtY0HVeztM8EYh9tDTaMZRg3hywB48Lhur6rUV/y2o8EpN6flRjdq8ARnzzdKeJLgxpv83LLgC87CRU11Q9FDJ0h8/b1vwKpGf0WihLooyFoQ2hpzJXeK3oytl/bBrICZBD58gcnVV84dckHstyNsLM06dvdV8HC+WXdHip3cbv7f4LpbxBzGzYxhRLrZbwYVAiVqvLPv2vofsxLWopD5tzJ0XLuIQq/fvyQP4OmyZlvM/CXsJlwl5EXP1PO2K2Uzt3nDIOvFRRykauOv3wZY0MEITDcqeI3AN4wqagdtbHs+xfmV/8r5t1EcwH4Uio5VmVs3ZjuLUCCCDW//AiBCcIsEukt9r+DdYKmVDL+r0ahjiRgRYzR+FCZraUsAzzgk/gGNvqVHK97hN9R2dw+KXsmbmqRKh87ApHpGDhsqejP3c7Isso4XMJ0GC2Jph4RaRog2f8km3okzvffJPLucpHvb1hMpLXijAp+LqKPsPZolgDBDgnrSBx"
+    "signature": "zqpltBDtkwj16lNCUUwx/k0DuRk9QK7G3841teAmn//d1j6cnehMlCa+FVrbJcFzsuswVvlRbYK2vXv5FImbzDAEg1VD6oCq80so4wUJwUaGYF4+HoKL7gqxtVWl920JRE2Dll2dHXwv7MSMEr6zVxphK/NH0niuXi190hro1Q5NCu3imVXVQSS9It6c3WlLAKq3dztym1qNWN8Le3JgAMkizcP2J4mZc6Raezx7l9ETdWWWbFzsDUeIEfzHdEIOQvSYy9T7fdM7rLrudUWEdKVoajruqYvCADPqTsHgpOYza08ZorLR151zb6n2TIlGXqiS2jlUR6dD/gKCTxEqIc6ZP2+vyzS3gi3Zp4FJmJCrgBXRnaaXxOp8JnxKivsudhREUjjmsT0rrqKwOTXJi0mp7tsKNMG3fPDxwRRAM+ak04BbmL8cnX/Jt5QkgYrxjgqR60bBK3amQhcUVT2nR7lmwHzTv0sLUdXMcNp8Q0uT9MwWe7KrupL+cdpp8e/9"
   },
-  "published_at": "2026-11-27T20:15:18Z",
+  "published_at": "2026-11-29T15:34:15Z",
   "status": "stable"
 }
