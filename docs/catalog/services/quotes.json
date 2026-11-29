@@ -2,10 +2,10 @@
   "manifest_version": 1,
   "id": "quotes",
   "name": "Gestion des devis",
-  "description": "Demandes publiques de devis, suivi commercial, historique et exports.",
+  "description": "Catalogue d’offres, demandes de devis, suivi commercial et propositions chiffrées versionnées.",
   "author": "nooreddinemaiza",
   "repository": "https://github.com/nooreddinemaiza/nm-framework-installable-services",
-  "version": "1.0.5",
+  "version": "1.1.0",
   "framework": {
     "min_version": "3.0.1",
     "max_version": null
@@ -15,11 +15,10 @@
     "max": null
   },
   "extensions": [
-    "json"
+    "json",
+    "fileinfo"
   ],
-  "dependencies": [
-    "inventory-service"
-  ],
+  "dependencies": [],
   "components": {
     "routes": true,
     "migrations": true,
@@ -30,11 +29,11 @@
   },
   "package": {
     "type": "zip",
-    "url": "https://github.com/nooreddinemaiza/nm-framework-installable-services/releases/download/quotes-v1.0.5/quotes-1.0.5.zip",
-    "sha256": "a6b9aa1c9281136fbedb60d1e48240ca621a22dafe42eb31d3de5d3309cc2665",
+    "url": "https://github.com/nooreddinemaiza/nm-framework-installable-services/releases/download/quotes-v1.1.0/quotes-1.1.0.zip",
+    "sha256": "95da4a0b7cd14d0b1b93465bcbc6b69f5ab4c3623d9fbc3626d23af23d443304",
     "key_id": "hello-release-2026",
-    "signature": "HiK3asuthdDj6IAEOxMF0vQ9K/pJoyCkBAqPhDDLdKC1buT6kol49dRxjCvKOHcwHZZ7orxVIjBJLQW+D0RYA6UhqomFpq8UceAVfGvANMlrU2cFmTuFiJmdkhY8ecEDw9BaKGjq0tBVZpcLR5BLlIQIOd2U6KG+ug1RuXulvxrU2tYRtPao5DMlyxSXpFGWcfiIJOWEzZfOhusL+8WvY2RK24VaowtuS5MN6V7Xw9R5B07X1pAB8rZ6nuIjURR+QZv31QhFXmYH0EEEMw24a0rWu3O+e/pyXxJ/shKfS+Yz0uSEz8HnDrnpowtNXBHDHFRIjoI0Iub6P5SRGBVCsjrnuuvcI66NqME4Qk5UskPk4t0z8Z9IqqyZz95tSzxXE6b2VGeI/iMA3rSIjXc/lE60RXokXG86P76tRnlKubmqMEFF+IpfAbpgFD0k0W01/SMxqfzsPrBmym3+0Gw9FhsLVpMUmRQ1dJq03odgbcxBWj5tHv1ES26EFP6ZrH8Q"
+    "signature": "ZH4e9n0IpW6c9qsZGbm4SMkwa/03xan4AETSvCo9AWPddYDsbCJ0TYjdgYxxoST9RwFy6tz1qGqarmKCdkzwWdmKmqaDxTyZEVObIuZiR+ZfZYyzAWL6Yr50zBEzph2X+vOi/YB7j5cz1tX55+u9f44CpEvssxe+GGzlMx5HZp75Mql3EAmdu3WuJB8WLwa4ruy/2k/5vyvEYuTpGRYPSwpC5iohypo+7cLkl3SnMLcAHpgaPwj0hWaimNqQhIrlQJubNSR5YG7jCanXbXHAQrmQAD+ah86rv8unLavtZ7UmhZJCrgb7ab5/wdEPn13ZhPgXptmd3aURDMEej2XcPkFovDjgRZwmCIPd9jqY5NCgSDvz/fo/e9zAcxlRfEvg67ty5ves3XlIu0dwIgvYW8keZQJrNOpSpFRyhzaZq1Y2bkxO9BR9dt0ZrVfssNNicm6MtkBlCDSajkLHqjGQ9h4wXUFx1ryVbZq/l31F2semMpKLeb7kvhvO4JGW4vq4"
   },
-  "published_at": "2026-11-29T15:37:44Z",
+  "published_at": "2026-11-29T17:45:32Z",
   "status": "stable"
 }
