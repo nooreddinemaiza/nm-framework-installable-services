@@ -2,8 +2,8 @@
   "package_format": 1,
   "id": "quotes",
   "name": "Gestion des devis",
-  "description": "Demandes publiques de devis, suivi commercial, historique et exports.",
-  "version": "1.0.5",
+  "description": "Catalogue d’offres, demandes de devis, suivi commercial et propositions chiffrées versionnées.",
+  "version": "1.1.0",
   "author": "nooreddinemaiza",
   "namespace": "NM\\Services\\Quotes",
   "provider": "NM\\Services\\Quotes\\Providers\\QuotesServiceProvider",
@@ -15,12 +15,8 @@
     "min": "8.3",
     "max": null
   },
-  "extensions": [
-    "json"
-  ],
-  "dependencies": [
-    "inventory-service"
-  ],
+  "extensions": ["json", "fileinfo"],
+  "dependencies": [],
   "components": {
     "routes": true,
     "migrations": true,
