@@ -1,6 +1,6 @@
 # Gestion des devis
 
-Service indépendant `quotes` — version `1.1.8`. Il fournit un catalogue de
+Service indépendant `quotes` — version `1.1.9`. Il fournit un catalogue de
 produits, services et forfaits, un parcours public de demande, ainsi que des
 outils administratifs de suivi et de réponse commerciale versionnée.
 
@@ -18,6 +18,10 @@ outils administratifs de suivi et de réponse commerciale versionnée.
   changements et téléchargement authentifié des pièces jointes.
 - Propositions commerciales en versions successives, avec remises, taxes,
   conditions, date de validité, PDF et envoi par courriel.
+- Actions par demande pour ouvrir, modifier, contacter le client, préparer une
+  proposition, exporter en PDF/CSV ou supprimer définitivement le dossier.
+- Espace de suivi client accessible par lien secret envoyé par courriel; il
+  affiche les propositions transmises et permet d’accepter une version.
 - Exports CSV/PDF des demandes et notifications client/équipe lorsque la
   messagerie du framework est configurée.
 
@@ -56,6 +60,7 @@ idempotente, les permissions propres au service aux rôles `super-admin` et
   catalogue;
 - `quotes.manage_responses` : créer et envoyer des propositions commerciales
   versionnées;
+- `quotes.delete` : supprimer définitivement une demande et ses pièces jointes;
 - `quotes.export_csv`, `quotes.export_pdf` : autoriser les exports.
 
 ## Interfaces et routes
@@ -66,12 +71,21 @@ idempotente, les permissions propres au service aux rôles `super-admin` et
 - Formulaire de demande : `GET /quotes/request`
 - Gestion des demandes : `/dashboard/quotes`
 - Gestion du catalogue : `/dashboard/quotes/catalog`
+- Suivi client : `GET /quotes/verification/{reference}?token=…`
+- Acceptation d’une proposition : `POST /quotes/verification/{reference}/accept`
 - Sauvegarde de la configuration : `POST /dashboard/quotes/configuration`
 
 Les mutations sont protégées contre les requêtes CSRF et les endpoints
 d’administration contrôlent les permissions côté serveur. Les pièces jointes
 sont conservées dans un stockage privé et ne sont servies qu’après vérification
 de l’accès au devis.
+Le lien de suivi est un secret porteur : seul son hash est conservé en base et
+les pages ne sont pas mises en cache ni indexées. Un nouveau courriel de suivi
+ou l’envoi d’une proposition crée un lien actualisé et invalide le précédent.
+L’acceptation vérifie le statut et les dates d’expiration côté serveur; la
+version choisie est acceptée et les autres propositions envoyées sont refusées.
+La permission `quotes.delete` autorise une suppression définitive, y compris
+les données liées et les fichiers privés. Cette opération est irréversible.
 
 ## Configuration et limites
 
