@@ -13,7 +13,7 @@ if ($page > 1) {
     $canonical .= '?page=' . $page;
 }
 $canonical = filter_var($canonical, FILTER_VALIDATE_URL) ? $canonical : '';
-$seoTags = \App\Catalog\SeoTags::parse($reference['seo_tags'] ?? '');
+$seoTags = \NM\Services\InventoryService\Catalog\SeoTags::parse($reference['seo_tags'] ?? '');
 $seoKeywords = implode(', ', $seoTags);
 $description = 'Découvrez les produits ' . strtolower($kindLabel) . ' ' . (string) ($reference['name'] ?? '') . '.';
 $itemList = [
@@ -117,7 +117,7 @@ $shelves = array_chunk($products, 5);
                     <ul class="mt-6 flex flex-wrap gap-x-3 gap-y-3" aria-label="Mots-clés">
                         <?php foreach ($seoTags as $keyword): ?>
                             <li>
-                                <a class="relative inline-flex min-h-9 items-center rounded-md bg-white py-1.5 pl-9 pr-4 text-sm font-bold shadow-[0_3px_0_#10302c] transition hover:-translate-y-0.5 dark:bg-[#cfe8dc] dark:text-[#0c1c1a] dark:shadow-[0_3px_0_#3a5f59] before:absolute before:left-3 before:top-1/2 before:h-2.5 before:w-2.5 before:-translate-y-1/2 before:rounded-full before:bg-[#cfe8dc] before:ring-2 before:ring-[#10302c] dark:before:bg-[#0c1c1a] <?= $focus ?>" href="/tags/<?= $escape(rawurlencode(\App\Catalog\SeoTags::slug($keyword))) ?>"><?= $escape($keyword) ?></a>
+                                <a class="relative inline-flex min-h-9 items-center rounded-md bg-white py-1.5 pl-9 pr-4 text-sm font-bold shadow-[0_3px_0_#10302c] transition hover:-translate-y-0.5 dark:bg-[#cfe8dc] dark:text-[#0c1c1a] dark:shadow-[0_3px_0_#3a5f59] before:absolute before:left-3 before:top-1/2 before:h-2.5 before:w-2.5 before:-translate-y-1/2 before:rounded-full before:bg-[#cfe8dc] before:ring-2 before:ring-[#10302c] dark:before:bg-[#0c1c1a] <?= $focus ?>" href="/tags/<?= $escape(rawurlencode(\NM\Services\InventoryService\Catalog\SeoTags::slug($keyword))) ?>"><?= $escape($keyword) ?></a>
                             </li>
                         <?php endforeach; ?>
                     </ul>
