@@ -49,8 +49,8 @@ $toggles = [
             </section>
 
             <section>
-                <h3 class="font-black">Exports et conditions commerciales</h3>
-                <p class="mt-1 text-sm text-slate-500">Ces choix contrôlent aussi les actions disponibles dans la gestion des devis.</p>
+                <h3 class="font-black">Notifications et conditions commerciales</h3>
+                <p class="mt-1 text-sm text-slate-500">Les e-mails nécessitent une messagerie configurée. Les propositions restent consultables dans l’historique même si l’envoi échoue.</p>
                 <div class="mt-3 grid gap-3 sm:grid-cols-2">
                     <?php foreach (array_slice($toggles, 6, null, true) as $field => [$label, $description]): ?>
                         <label class="flex cursor-pointer gap-3 rounded-xl border border-slate-200 p-3 transition hover:border-[#10302c] dark:border-slate-800 dark:hover:border-emerald-500">
@@ -69,6 +69,11 @@ $toggles = [
                     <label class="grid gap-1 text-sm font-semibold">
                         <span>Devise par défaut</span>
                         <input class="rounded-lg border border-slate-300 bg-white px-3 py-2 font-normal uppercase dark:border-slate-700 dark:bg-slate-950" type="text" name="default_currency" minlength="3" maxlength="3" value="<?= $escape($settings['default_currency'] ?? 'MAD') ?>">
+                    </label>
+                    <label class="grid gap-1 text-sm font-semibold sm:col-span-2">
+                        <span>E-mail de notification pour les nouvelles demandes</span>
+                        <input class="rounded-lg border border-slate-300 bg-white px-3 py-2 font-normal dark:border-slate-700 dark:bg-slate-950" type="email" name="notification_email" maxlength="190" value="<?= $escape($settings['notification_email'] ?? '') ?>" placeholder="ventes@example.com">
+                        <span class="text-xs font-normal text-slate-500">Laissez vide pour ne pas envoyer de notification à l’équipe commerciale.</span>
                     </label>
                     <label class="grid gap-1 text-sm font-semibold">
                         <span>Nombre maximal de lignes par devis</span>
