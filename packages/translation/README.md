@@ -7,7 +7,7 @@ catalogues de fichiers namespacés et API de formatage.
 
 - Identifiant : `translation`
 - Namespace : `NM\Services\Translation`
-- Version : `1.1.1`
+- Version : `1.2.0`
 - Dépendances : aucune
 
 Le framework hôte fournit la session, le middleware, le conteneur et le contrat
@@ -35,6 +35,12 @@ résolution sont déclarées dans `Config/config.php` et peuvent être remplacé
 dans la configuration locale `services.translation`. La variable
 `APP_LOCALE` conserve la priorité sur la locale par défaut configurée.
 
+Le dialogue « Langues et configuration » est accessible depuis
+« Gestion des services » quand le service est activé. Il permet de choisir la
+langue par défaut et la langue de repli; ces choix sont enregistrés dans le
+stockage de configuration partagé du framework. Le sélecteur public et le
+sélecteur de la barre d’administration sont rendus depuis les vues du paquet.
+
 La préférence du visiteur est enregistrée par `POST /locale`; le jeton CSRF et
 la destination de retour sont validés avant la redirection. Si l’application
 hôte possède déjà cette route, le paquet la conserve au lieu d’en enregistrer
@@ -53,7 +59,8 @@ langue supplémentaire exige donc aussi un middleware hôte compatible.
 
 Les tests ciblés vérifient la compatibilité des clés existantes, l’isolation
 des namespaces, la résolution des clés absentes, les pluriels, le formatage et
-la structure du paquet.
+la structure du paquet, le formulaire de configuration et la persistance de
+ses choix.
 
 ```powershell
 php tests\services\independent\translation\run.php
