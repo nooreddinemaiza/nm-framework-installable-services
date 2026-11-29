@@ -20,6 +20,7 @@ use NM\Services\Quotes\Controllers\QuotePublicController;
 use NM\Services\Quotes\Quotes\QuoteAttachmentService;
 use NM\Services\Quotes\Quotes\QuoteCatalogService;
 use NM\Services\Quotes\Quotes\QuoteConfigurationStore;
+use NM\Services\Quotes\Quotes\QuoteCustomerAccess;
 use NM\Services\Quotes\Quotes\QuotePdfService;
 use NM\Services\Quotes\Quotes\QuoteRepository;
 use NM\Services\Quotes\Quotes\QuoteResponseService;
@@ -36,6 +37,7 @@ $resolveController = static fn(bool $withView = false): QuoteController => new Q
     app()->get(QuoteCatalogService::class),
     app()->get(QuoteResponseService::class),
     app()->get(QuoteAttachmentService::class),
+    app()->get(QuoteCustomerAccess::class),
     app()->get(ConnectionManager::class)->connection(),
     $withView ? app()->viewFactory() : null
 );
@@ -51,6 +53,9 @@ $resolvePublicController = static fn(bool $withView = false): QuotePublicControl
     app()->get(QuoteConfigurationStore::class),
     app()->get(QuoteRepository::class),
     app()->get(QuoteServiceState::class),
+    app()->get(QuoteResponseService::class),
+    app()->get(QuoteCustomerAccess::class),
+    app()->get(ConnectionManager::class)->connection(),
     $withView ? app()->viewFactory() : null
 );
 $resolveConfigurationController = static fn(): QuoteConfigurationController => new QuoteConfigurationController(
@@ -87,6 +92,8 @@ $router->prefix('dashboard/')
                     ->middleware(CsrfMiddleware::class);
                 $router->post('/status', fn(Request $request) => $resolveController()->updateStatus($request))
                     ->middleware(CsrfMiddleware::class);
+                $router->post('/delete', fn(Request $request) => $resolveController()->delete($request))
+                    ->middleware(CsrfMiddleware::class);
                 $router->get('/pdf', fn(Request $request) => $resolveController()->pdf($request));
                 $router->get('/csv', fn(Request $request) => $resolveController()->csv($request));
                 $router->get('/catalog', fn(Request $request) => $resolveCatalogController(true)->index());
@@ -117,6 +124,9 @@ $router->post('/quotes/cart/add', fn(Request $request) => $resolvePublicControll
     ->middleware(CsrfMiddleware::class);
 $router->get('/quotes/request', fn() => $resolvePublicController(true)->requestPage());
 $router->get('/quotes/request/{reference}/confirmation', fn(Request $request, string $reference) => $resolvePublicController(true)->confirmation($reference));
+$router->get('/quotes/verification/{reference}', fn(Request $request, string $reference) => $resolvePublicController(true)->verification($request, $reference));
+$router->post('/quotes/verification/{reference}/accept', fn(Request $request, string $reference) => $resolvePublicController()->acceptResponse($request, $reference))
+    ->middleware(CsrfMiddleware::class);
 $router->get('/api/quotes/catalog-item/{id}', fn(Request $request, string $id) => $resolvePublicController()->itemData($id));
 $router->get('/api/quotes/cart', fn() => $resolvePublicController()->cartData());
 $router->post('/api/quotes/cart', fn(Request $request) => $resolvePublicController()->addCartItem($request))
