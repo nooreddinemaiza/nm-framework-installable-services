@@ -943,9 +943,8 @@ final class CatalogController extends Controller
             'catalog_stock_units' => $this->inventoryCatalog->units(),
             'catalog_form_errors' => $errors,
             'catalog_default_status' => $this->catalog->defaultStatus(),
-            'catalog_sales_statistics_enabled' => (new \App\Services\Installation\ServiceInstallationService(
-                app()->get(\Core\Database\ConnectionManager::class)->connection()
-            ))->isEnabled('sales'),
+            'catalog_sales_statistics_enabled' => app()->get(\Core\Services\Registry\IndependentServiceManager::class)
+                ->isEnabled('sales-service'),
             'catalog_success' => $success,
             'catalog_error' => $error,
             'catalog_creation_token' => bin2hex(random_bytes(32)),
