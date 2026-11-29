@@ -12,6 +12,9 @@ $escape = static fn(mixed $value): string => htmlspecialchars((string) $value, E
     data-can-manage-internal-notes="<?= ($can_manage_internal_notes ?? false) ? '1' : '0' ?>"
     data-can-manage-responses="<?= ($can_manage_responses ?? false) ? '1' : '0' ?>"
     data-can-send-email="<?= ($email_enabled ?? false) ? '1' : '0' ?>"
+    data-can-delete="<?= ($can_delete ?? false) ? '1' : '0' ?>"
+    data-can-export-pdf="<?= ($can_export_pdf ?? false) ? '1' : '0' ?>"
+    data-can-export-csv="<?= ($can_export_csv ?? false) ? '1' : '0' ?>"
     class="mx-auto max-w-screen-2xl space-y-6 p-4 sm:p-6"
 >
     <header class="flex flex-col gap-4 border-b border-slate-200 pb-5 dark:border-slate-800 sm:flex-row sm:items-end sm:justify-between">
@@ -27,7 +30,7 @@ $escape = static fn(mixed $value): string => htmlspecialchars((string) $value, E
             <button type="button" data-quotes-refresh class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-800 shadow-sm transition hover:border-slate-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100">
                 Actualiser
             </button>
-            <?php if (($csv_enabled ?? false) === true): ?>
+            <?php if (($csv_enabled ?? false) === true && ($can_export_csv ?? false) === true): ?>
                 <a href="/dashboard/quotes/csv" class="rounded-lg bg-[#10302c] px-4 py-2 text-sm font-bold text-white shadow-sm transition hover:bg-[#17443e]">Exporter CSV</a>
             <?php endif; ?>
         </div>
@@ -161,10 +164,10 @@ $escape = static fn(mixed $value): string => htmlspecialchars((string) $value, E
                             <?php if (($can_manage_responses ?? false) === true): ?>
                                 <button type="button" data-quote-response-toggle class="rounded-lg border border-orange-500 px-4 py-2 text-sm font-bold text-orange-800 dark:text-orange-300">Préparer une proposition</button>
                             <?php endif; ?>
-                            <?php if (($pdf_enabled ?? false) === true): ?>
+                            <?php if (($pdf_enabled ?? false) === true && ($can_export_pdf ?? false) === true): ?>
                                 <a data-quote-pdf target="_blank" rel="noopener" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold dark:border-slate-700">PDF</a>
                             <?php endif; ?>
-                            <?php if (($csv_enabled ?? false) === true): ?>
+                            <?php if (($csv_enabled ?? false) === true && ($can_export_csv ?? false) === true): ?>
                                 <a data-quote-csv target="_blank" rel="noopener" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold dark:border-slate-700">CSV</a>
                             <?php endif; ?>
                         </div>
