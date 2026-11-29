@@ -7,7 +7,7 @@ catalogues de fichiers namespacés et API de formatage.
 
 - Identifiant : `translation`
 - Namespace : `NM\Services\Translation`
-- Version : `1.2.0`
+- Version : `1.2.1`
 - Dépendances : aucune
 
 Le framework hôte fournit la session, le middleware, le conteneur et le contrat
