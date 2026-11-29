@@ -1,6 +1,6 @@
 # Gestion des devis
 
-Service indépendant `quotes` — version `1.1.9`. Il fournit un catalogue de
+Service indépendant `quotes` — version `1.1.10`. Il fournit un catalogue de
 produits, services et forfaits, un parcours public de demande, ainsi que des
 outils administratifs de suivi et de réponse commerciale versionnée.
 
@@ -86,6 +86,8 @@ L’acceptation vérifie le statut et les dates d’expiration côté serveur; l
 version choisie est acceptée et les autres propositions envoyées sont refusées.
 La permission `quotes.delete` autorise une suppression définitive, y compris
 les données liées et les fichiers privés. Cette opération est irréversible.
+Configurez `APP_URL` dans l’environnement du framework avec l’URL publique
+canonique du site afin que les liens reçus par courriel soient absolus.
 
 ## Configuration et limites
 
