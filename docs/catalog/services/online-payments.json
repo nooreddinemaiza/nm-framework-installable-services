@@ -5,7 +5,7 @@
   "description": "Gestion des fournisseurs de paiement, tentatives, notifications, rapprochements et remboursements.",
   "author": "nooreddinemaiza",
   "repository": "https://github.com/nooreddinemaiza/nm-framework-installable-services",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "framework": {
     "min_version": "3.0.1",
     "max_version": null
@@ -24,17 +24,18 @@
   "components": {
     "routes": true,
     "migrations": true,
+    "seeders": true,
     "views": true,
     "config": false,
     "resources": false
   },
   "package": {
     "type": "zip",
-    "url": "https://github.com/nooreddinemaiza/nm-framework-installable-services/releases/download/online-payments-v1.0.0/online-payments-1.0.0.zip",
-    "sha256": "95375d1f2614b8fd4d973739e5a8882a7e485decae1283ccaae80361ddbc4b7b",
+    "url": "https://github.com/nooreddinemaiza/nm-framework-installable-services/releases/download/online-payments-v1.0.1/online-payments-1.0.1.zip",
+    "sha256": "75128d815a821f244d7a6d4f12e851574beb07fe94169c82866fa9a20d683b07",
     "key_id": "hello-release-2026",
-    "signature": "NFu5cj7kXhKIM7to4BKrutIPIMRU16zWapJp5RBo7gkVkzyxGhs9ErZef+nLgmy5wKLUZZrXVAx4uhV9QmqjrERf8ubNkTHGmvXvxeWAU7rBa061zryfZuOJIEDXOSF5I9acVPIluDzf7ZiFfkAyLSztwpG3m3R7Z+e++IAZbjfyYmFXfc63R3Ffkcla/qBp5bnSNpVGsGVuJh6A5LKJWJkMaINLUEWnG3v23smHreEoJBljhkHC37mhBWFDuKk3wcsgCBUzOHcW3OLGCY9klpzh+aMeRE/mTYQpZ8L4SJe6Bjd6GbhRvURStfMq5VB3KUS+vLl4fLNR/YGC7cOi9rw87pKIrIJgnj8tA8sWGa1/Tvahup/dKRzZ+NRzTpGSd/UfHDWmsme0YEclooMP84kKrD3lp4JwCDd0GWw9NaCnlRIMNnWkHD1Jm5U/BD9ti8NMVO8AZLBZDW+ro0O1XLl4OYI/DfiCkY7wVI2U5Mk9Fb3GtYyxz3sZ8PqVyqDb"
+    "signature": "DgytXAyu6r8SJzsvyPjJabzco+6sMMwRKesLV4TSaYgd1o6abNKCGaVTgGGLsAlz/TzggUyU0RFjPTrAoXafCMz5n4pocxbRKggLk6bpkSVSYhSYMweZCSZ+F8M52USKI22qVIGaL9NnquXugZk2M/V/b9JGpnA5U8jfjcfR4VVDwPSf+z5a6Md2PE9Y07BYzlh1BGtcipUWwOJdFdEiSIApi9oi+ser7tkJEM7hw9JVGgEclL5YyoOxofcpRApcFkEIueCJm/6Y67J7Er7mO2EHspPnqDnOYYuuj0v7g7Bx6Aj2wcwifDik8wcuW3cXmp2Mw5z+8UVhtQ7SLWDYa27N7lZUgnDq90SM0FxdONg9WrSl2cT+ZeDhRphCXNfp9HortNOfJWarllbgAvq55dIoBLBj83Hki+zs8KNIwK86kU7VmWd3bLNO4mWDC6FDx2+yeByxiseOpsBXCQLWSJv8lWppaZ/LsRfcngPdDEKgcj7Vz24DswCBxWlzU74S"
   },
-  "published_at": "2026-11-22T22:16:55Z",
+  "published_at": "2026-11-29T15:35:32Z",
   "status": "stable"
 }
