@@ -111,9 +111,9 @@ $router->post('/api/quotes/cart/{lineId}', fn(Request $request, string $lineId) 
 $router->delete('/api/quotes/cart/{lineId}', fn(Request $request, string $lineId) => $resolvePublicController()->removeCartItem($lineId))
     ->middleware(CsrfMiddleware::class);
 $router->get('/api/quotes/catalog-search', fn(Request $request) => $resolveController()->search($request))
-    ->middleware('throttle:60');
+    ->middleware('throttle:60,60,quotes-catalog-search');
 $router->post('/api/quotes/submit', fn(Request $request) => $resolveController()->submit($request))
-    ->middleware(['throttle:10', CsrfMiddleware::class]);
+    ->middleware(['throttle:10,60,quotes-submit', CsrfMiddleware::class]);
 
 $router->get('/dashboard/service-assets/quotes/{filename}', static function (
     Request $request,
