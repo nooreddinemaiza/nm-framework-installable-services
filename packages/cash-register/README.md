@@ -10,6 +10,10 @@ Gestion des caisses, sessions, mouvements, encaissements et remboursements via
 - Le framework hôte fournit les utilisateurs, les paramètres, les permissions,
   les activités et l’infrastructure de base de données.
 
+Le seeder `Database/Seeders/PermissionsSeeder.php` déclare les permissions
+`cash.*` et `cashiers.manage`, puis les attribue aux rôles
+super-administrateur et administrateur.
+
 Le tableau de bord est disponible sur `/dashboard/cash`. Les migrations sont
 ordonnées pour créer les caisses et sessions avant les reçus.
 
