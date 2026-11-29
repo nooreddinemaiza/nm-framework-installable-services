@@ -3,7 +3,7 @@
   "id": "cash-register",
   "name": "Service Caisse",
   "description": "Gestion des caisses, sessions, mouvements, encaissements et remboursements via Sales.",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "author": "nooreddinemaiza",
   "namespace": "NM\\Services\\CashRegister",
   "provider": "NM\\Services\\CashRegister\\Providers\\CashRegisterServiceProvider",
@@ -24,6 +24,7 @@
   "components": {
     "routes": true,
     "migrations": true,
+    "seeders": true,
     "views": true,
     "config": false,
     "resources": false
