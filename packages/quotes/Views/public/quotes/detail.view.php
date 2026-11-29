@@ -12,8 +12,8 @@ foreach ($options as $option) {
 @title((string) ($item['name'] ?? $t('catalog.title')))
 @meta('csrf_token', $csrf_token ?? "")
 @section('content')
-@script('js', 'quote-storefront.js')
 @include('partials.site-nav', ['active' => 'shop'])
+@cdn('scripts', '/dashboard/service-assets/quotes/quote-storefront.js')
 <main class="min-h-screen bg-[#cfe8dc] px-4 py-8 text-[#10302c] dark:bg-[#0c1c1a] dark:text-[#cfe8dc]">
     <div class="mx-auto max-w-6xl">
         <a class="font-bold underline underline-offset-4" href="/quotes/catalog">← <?= $escape($t('detail.back')) ?></a>
@@ -37,7 +37,7 @@ foreach ($options as $option) {
                         <?= $escape($t('catalog.on_request')) ?>
                     <?php endif; ?>
                 </p>
-                <form data-quote-detail-form class="mt-6 space-y-5">
+                <form data-quote-detail-form action="/quotes/cart/add" method="post" class="mt-6 space-y-5">
                     <input type="hidden" name="csrf_token" value="<?= $escape($csrf_token ?? '') ?>">
                     <input type="hidden" name="catalog_item_id" value="<?= (int) ($item['id'] ?? 0) ?>">
                     <?php if ($groups !== []): ?>
