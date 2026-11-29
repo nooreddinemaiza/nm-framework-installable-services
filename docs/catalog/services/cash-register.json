@@ -5,7 +5,7 @@
   "description": "Gestion des caisses, sessions, mouvements, encaissements et remboursements via Sales.",
   "author": "nooreddinemaiza",
   "repository": "https://github.com/nooreddinemaiza/nm-framework-installable-services",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "framework": {
     "min_version": "3.0.1",
     "max_version": null
@@ -23,17 +23,18 @@
   "components": {
     "routes": true,
     "migrations": true,
+    "seeders": true,
     "views": true,
     "config": false,
     "resources": false
   },
   "package": {
     "type": "zip",
-    "url": "https://github.com/nooreddinemaiza/nm-framework-installable-services/releases/download/cash-register-v1.0.0/cash-register-1.0.0.zip",
-    "sha256": "c5ec4bbea9295c595b8ada06a80a271e270fa71a2d8c6374c51b1071d58d8a0c",
+    "url": "https://github.com/nooreddinemaiza/nm-framework-installable-services/releases/download/cash-register-v1.0.1/cash-register-1.0.1.zip",
+    "sha256": "a2523680d7b40c5b7f92a4ce60e3c22e182c34a5c1b4faf379c790ad663400d5",
     "key_id": "hello-release-2026",
-    "signature": "E7jVYMYxn76lOcluXW9znhNlvErZPLCe4W9Yz+2Qtj19Kt8CsHrhAcwK2D6VrTixwHhNuBRpazWNcIXT+RlrpxhZTdR0IUtNo2nkhMKqsG3n9SIAEdhezAuo5pbftqkmTtd35DfR0phGD2j3TJ5ysgtPTHAAQzIFJElhL3DBVw9/mqt9M7sUzm1oMTRp+ADfEJ/Z/YEcdP8iKv2QHnpq55ZIHIrL7rCSyk9OkKbSjsZW25W4IGwbyCL5SkbkbO4CZva07bJdUVatL8PjuVbM8h2mjAMDTDcEtC1P5ZsZDAzUy5VAmqRKZHJWAEkP/LgZWyq8X8yLtNhW8zCiAWCqQnQAf7cF/oWqGs+aqf7TKwp++cBZVPwcEj9U0Shgni26xFKX6ZLliYPshz+mCtgjlMkV1PdUtl39KXzUXOdyAg4/jB4NHURrfyrrD1vpgkkscxt2x/PeKHnVs6uwSENRxVxextaSgpkcFl9vaaWb/m/fwicU/AO1R7jLscmt+gXb"
+    "signature": "qHvSRQyigiEpRg8DOIGMAUTmq837K4/nOizwHZOSyEKGUQyqBMe3wZPl/TGKZedn3ziVUzVePnhmG02Mu38iYI4FFJgZUXQyT3MVUn8MbNFD553W6HITTTc1ZB8LA9VcTJUZBZfSxK8gp1XhJG1a+PP0/o8BvrcbeGCF5TcL/mPs5KYrcvSwCWka445wpNI7m2/y/IaYMQOBtUyTR2tI7sWPLlVkLFbbWWHfqHJfr8lkw1WsmTgoSpGw/8L+MJ1veJzsiU64kNjgGtGgeakzir3aeEuarMWMkZ+jRk65RMrYwEgdPuGpl7ISIYTDem9oYyk5DTE9S1zqeSZ4kcpTjXiyZQl5AHLPyR54qnjVBWPdFPII6q25kLcxEidGWI7M3cW6VU4PV5xMqEnxZjvIluBkuQWm8k797Hy8G42yl5ZDmXSEtxWegU8bZIokl0rMY30/ozHF7ZKBwwKZntfqK7YyKi4hH7BCl+71joRJiYNCo8FchwbxTK1Pc8TR/2Wa"
   },
-  "published_at": "2026-11-22T22:18:00Z",
+  "published_at": "2026-11-29T15:26:14Z",
   "status": "stable"
 }
