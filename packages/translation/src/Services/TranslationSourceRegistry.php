@@ -69,7 +69,7 @@ final class TranslationSourceRegistry
     public function all(string $locale): array
     {
         $messages = [];
-        foreach ($this->sources as $entry) {
+        foreach (array_reverse($this->sources) as $entry) {
             $sourceMessages = $entry['source']->all($locale);
             if ($entry['namespace'] !== null) {
                 foreach ($sourceMessages as $key => $message) {
