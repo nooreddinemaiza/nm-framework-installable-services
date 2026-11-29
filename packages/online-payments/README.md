@@ -17,6 +17,9 @@ l’authentification, les comptes et les permissions (`App\Models\User`,
 `App\Helpers\NavbarFactory`). L’application doit fournir `APP_URL` en HTTPS
 (HTTP local est accepté) et `ONLINE_PAYMENTS_ENCRYPTION_KEY`, une clé de
 32 octets encodée en hexadécimal ou Base64.
+Le seeder `Database/Seeders/PermissionsSeeder.php` déclare les permissions
+`online_payments.*` et les attribue aux rôles super-administrateur et
+administrateur.
 
 Aucun adaptateur de passerelle n’est inclus : tant qu’un adaptateur réel n’est
 pas enregistré et configuré, le paquet n’initie aucun paiement. Les retours
