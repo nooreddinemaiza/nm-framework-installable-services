@@ -29,6 +29,7 @@ final class QuoteConfigurationStore
         'csv_enabled' => true,
         'pdf_enabled' => true,
         'commercial_terms' => '',
+        'notification_email' => '',
     ];
 
     /** @return array<string, bool|int|string> */
@@ -75,6 +76,11 @@ final class QuoteConfigurationStore
         if (strlen($terms) > 5000) {
             throw new UnprocessableEntityException(['commercial_terms' => ['Les conditions sont limitées à 5000 caractères.']]);
         }
+        $notificationEmail = trim((string) ($input['notification_email'] ?? ''));
+        if (strlen($notificationEmail) > 190
+            || ($notificationEmail !== '' && filter_var($notificationEmail, FILTER_VALIDATE_EMAIL) === false)) {
+            throw new UnprocessableEntityException(['notification_email' => ['L’adresse de notification est invalide.']]);
+        }
 
         $values = [
             'default_validity_days' => [(string) $validity, 'integer'],
@@ -83,6 +89,7 @@ final class QuoteConfigurationStore
             'max_search_results' => [(string) $maxSearch, 'integer'],
             'default_currency' => [$currency, 'string'],
             'commercial_terms' => [$terms, 'string'],
+            'notification_email' => [$notificationEmail, 'string'],
         ];
         foreach ($boolFields as $field) {
             $values[$field] = [$input[$field] === '1' ? 'true' : 'false', 'boolean'];
