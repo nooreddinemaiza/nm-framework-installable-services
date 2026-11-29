@@ -5,7 +5,7 @@
   "description": "Gestion de pages publiques, templates, sections, blocs, menus, SEO et révisions.",
   "author": "nooreddinemaiza",
   "repository": "https://github.com/nooreddinemaiza/nm-framework-installable-services",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "framework": {
     "min_version": "3.0.1",
     "max_version": null
@@ -22,17 +22,18 @@
   "components": {
     "routes": true,
     "migrations": true,
+    "seeders": true,
     "views": true,
     "config": false,
     "resources": true
   },
   "package": {
     "type": "zip",
-    "url": "https://github.com/nooreddinemaiza/nm-framework-installable-services/releases/download/page-management-v1.0.0/page-management-1.0.0.zip",
-    "sha256": "fa6bc52ed694169b6742358d95b0ca80ecb853cbeadd483df487993f096879c6",
+    "url": "https://github.com/nooreddinemaiza/nm-framework-installable-services/releases/download/page-management-v1.0.1/page-management-1.0.1.zip",
+    "sha256": "81824d5c91974d471dc4f775af6434a6723d7ca2a9393895aa4c11b0e3ce7491",
     "key_id": "hello-release-2026",
-    "signature": "tPXyAFyERzAfp7pvGnz9TGNMHXowGCKahJWG9cAccqCvBB0L3Qnr/gB/fTBtwA4Cbvling6sIs0QttvppHWLRGf/C6lXqL624FbXWkZNIPo5/YjvOHd1p0es/KFAO1mHNWWl8IFOKGsDJ2/3N7Y22kD3VhAUuuqBe0rDJXpDtenp/W3uGTwbbgTZ41L5DN4qcMnGiuthQTn7YN2kCAP081hyTNGu2XRPvX/mnHhv4Zhe+MgTPsPDQr3w3P9mI25byjpWAQDAsIsH9xjpJzP3Q7bY/ViSpEa3SrwPCp/lwhC33/kHp3PLKwDdR3g4sJiT7GcbYAxIMXJ0ZFvh8fK157JR14mRxBNDbyNvZUKvmWajuCZ6W9FNpSCgCcjf82UqIvI+EJq7pfP+3n0LbwioiOcLQUlvS9kW0TwVAXGIaCvtl/CC4GPhjZMYIwzreLmVuTefyFaTRs8Qj25XCbUyLzu5OPygm16qLT8lTCFr3egq0uphMcVpHtFQsZDc/qnW"
+    "signature": "bmZ8A7ZHPQQRU0tG4IR73A3ChE0hSg25IRCnP7huXAXjAyVndyxFAXjlJ6rgoa8jAroIrh/YEp8DAS95F35eABqyXlgk9yNEnz7gSRyvf/qRhDmkgOtoZ5hNnxfJZ1I+yAuN1+PQUqNBXgASUL7HVVPByS7u30MItd9EH1XDx6bucTr0QS8uaL4kDYxqDrLUERp0ydrmLFDzWCQALPsave3RZX4tlKa//H7tfnuF3htVQIUvcZcikJiQ8MJVxFT1EkEQDk+AbK9kONARJo2mMYdpjQYRS0C+c8xuSsz5tpK+rPOr/vg4k1QgxpbY1rH9vNNMUywNo645s7rKWGjdqJ7x4Znqela0kBn0kq5vmsc5pVQZujeWrdIQjP6PgkBEikEb78OwP+UV/7wrACx8RlpbN2MHODGdRwO8nVpIvkGSyB0kQOVdOU8Ws9zYMvH12xRN3ZyXxgY3hksfxmpAClOJzV6U/vsmxOmzrBuoXiOOBf5VLANZ5CLDllQb8ud2"
   },
-  "published_at": "2026-11-22T22:20:53Z",
+  "published_at": "2026-11-29T15:36:28Z",
   "status": "stable"
 }
