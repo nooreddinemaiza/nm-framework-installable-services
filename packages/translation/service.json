@@ -3,7 +3,7 @@
   "id": "translation",
   "name": "Translation",
   "description": "Extensible, namespaced translations with locale-aware language selection and formatting.",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "author": "nooreddinemaiza",
   "namespace": "NM\\Services\\Translation",
   "provider": "NM\\Services\\Translation\\Providers\\TranslationServiceProvider",
