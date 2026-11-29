@@ -4,6 +4,7 @@
   <span x-show="!$store.theme.isDark"><x-svg name="moon" /></span>
   <span x-show="$store.theme.isDark" x-cloak><x-svg name="sun" /></span>
 </button>
+@include('partials.ui.language-selector')
 <form method="post" action="/locale">
   <input type="hidden" name="csrf_token" value="{{ $translation_csrf_token }}">
   <input type="hidden" name="return_to" value="{{ $locale_return_to }}">
