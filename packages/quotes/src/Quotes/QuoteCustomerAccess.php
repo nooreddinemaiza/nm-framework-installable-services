@@ -39,7 +39,25 @@ final class QuoteCustomerAccess
     {
         $path = '/quotes/verification/' . rawurlencode($reference) . '?token=' . rawurlencode($token);
         $baseUrl = rtrim((string) env('APP_URL', ''), '/');
+        if (!$this->isConfigured()) {
+            throw new RuntimeException('APP_URL doit être configurée avec l’adresse publique du site pour envoyer un lien client.');
+        }
 
         return $baseUrl . $path;
+    }
+
+    public function isConfigured(): bool
+    {
+        $baseUrl = (string) env('APP_URL', '');
+        $parts = parse_url($baseUrl);
+
+        return filter_var($baseUrl, FILTER_VALIDATE_URL) !== false
+            && is_array($parts)
+            && in_array(strtolower((string) ($parts['scheme'] ?? '')), ['http', 'https'], true)
+            && isset($parts['host'])
+            && !isset($parts['query'])
+            && !isset($parts['fragment'])
+            && !isset($parts['user'])
+            && !isset($parts['pass']);
     }
 }
