@@ -62,7 +62,7 @@ $router->middleware([AuthMiddleware::class, CsrfMiddleware::class])
 
 $router->prefix('dashboard/')
     ->middleware(['throthle:500', AuthMiddleware::class, 'access:' . User::MODERATOR_LEVEL])
-    ->group(function (Router $router) use ($resolveController): void {
+    ->group(function (Router $router) use ($resolveController, $resolveCatalogController): void {
         $router->prefix('quotes')
             ->withoutMiddleware('access:' . User::MODERATOR_LEVEL)
             ->group(function (Router $router) use ($resolveController, $resolveCatalogController): void {
