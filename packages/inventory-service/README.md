@@ -7,7 +7,7 @@ vues, scripts et migrations actuellement fournis par l’application.
 
 - Identifiant de paquet : `inventory-service`
 - Namespace : `NM\Services\InventoryService`
-- Version initiale : `1.0.0`
+- Version : `1.0.10`
 - PHP minimal : `8.3`
 
 Le paquet fournit ses bindings, sa configuration par défaut et ses migrations.
@@ -23,6 +23,10 @@ dernier dépend d’`inventory-service` pour rechercher et valider les produits.
 Le code actuellement présent dans l’application n’est pas supprimé ni déplacé
 dans cette étape : le paquet est une copie indépendante à vérifier avant toute
 publication et tout basculement du runtime.
+Le package enregistre son fournisseur auprès du registre sitemap du framework.
+Les produits, catégories et marques actifs sont donc inclus dans `/sitemap.xml`;
+les changements de slug, désactivations et suppressions sont reflétés à la
+requête suivante. Les routes de liste publiques restent également déclarées.
 
 Vérifier la structure :
 
@@ -37,5 +41,5 @@ python tools\publish_service.py `
   --source service-publisher-sources\services\inventory-service `
   --owner mon-organisation `
   --repository registre-services `
-  --key-id inventory-service-release
+  --key-id hello-release-2026
 ```
