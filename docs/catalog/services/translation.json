@@ -5,7 +5,7 @@
   "description": "Extensible, namespaced translations with locale-aware language selection and formatting.",
   "author": "nooreddinemaiza",
   "repository": "https://github.com/nooreddinemaiza/nm-framework-installable-services",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "framework": {
     "min_version": "3.0.1",
     "max_version": null
@@ -25,11 +25,11 @@
   },
   "package": {
     "type": "zip",
-    "url": "https://github.com/nooreddinemaiza/nm-framework-installable-services/releases/download/translation-v1.1.1/translation-1.1.1.zip",
-    "sha256": "33463a46ffdde7554659a04f61e0ffa915961f3a3942dff923841062dc9372e1",
+    "url": "https://github.com/nooreddinemaiza/nm-framework-installable-services/releases/download/translation-v1.2.0/translation-1.2.0.zip",
+    "sha256": "750a12a0b331ef79d8b986e15f0347789965498c76a4088e400236797a53e272",
     "key_id": "hello-release-2026",
-    "signature": "F3zPYcBO22QkwP+6PtBjX4ZA3T0w4xQorGMN2Q0H1d9biw0s0OvXTeVFTY/paf8YShpge0J7H/NzNCSnykOxkb2YHXQJsTSy3XmfI+Q1CJXWSDbZ/xyn0NyqnA3LEr5P149YNiHJCnbVwnM7X5ZbAqwmvl+vMm3Yi7uiJNeO+jtUE/+o+nqLjXowoBpicX+zyEpbiFymXXeigqdFBORfGe3x8cRbRffsH44ZlfpytnsPsd//NbGIgMnMgkbiOC/lA1P75jeMA8QrgieERBNEXMC1dHGaezE2fcZjPd5wRID2OQ1ciVzchl1uLYRJhJNIjGNNX1FJF7sShIfxEVOfTZ0pf8bGo/2fmadFECkf6r5psR9gfTEAaRkxQbZjydWUrit2jZZ9exzcHJjGF6u0i9u7kKIMwEBuwjfcCBlxEopZC3RLnXDhlCXvs0WNzbe/F+mLe8Roq1T7rHW8yNSBoiihZGbJN3q0bONI+Y4FfgejvI/3x+woyV7rsesLlzry"
+    "signature": "UrhdFmu50BRvEkHs+2goVoepb5gOSt0qwkvbOHy/PczyLEdtcH91Gfca/y9QJrfLuKmmszUww22I5j2/LMC9Y/Y3hew73TJ+Nchj/Kvl+F3faAK1QZCD+d5AxxTkeT/lH+iWH+4zTRF/RS35eWINKOZVkzdTLDfgbG8lO9AzcHjYFwONK+DH8qLz9gSDbHRItYFQtOw//RPI0rq3F1L6Iu620nsHjg2HthBoqVwS9el02YbRMzD6JVVRP1j2/IKewH7nPTlSkyzgSc4EeDgqQCULOz+Ehm8V79o3mEgolWvF8zCHbW+XqLxqsOrjc3p88/QEsvN0BxckhFzeghTAjcOxzjdvR7iV8MhbIbU+P8dspyung/htCgM1sXbduExjM7Pa3l4UyzVPK+zDS0XK6mZ7IVgsYUWsKzzjkzgQQ35MYyUTnmpvWH51BjSBVa6mRWMVnCIa6DkJbjPH10/Yz0gTySIwz3mok048yLOXkqDhGXsWJSSyEObI9nzGucKG"
   },
-  "published_at": "2026-11-29T20:56:25Z",
+  "published_at": "2026-11-29T22:05:28Z",
   "status": "stable"
 }
