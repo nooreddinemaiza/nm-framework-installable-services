@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace NM\Services\Quotes\Controllers;
 
 use App\Models\User;
+use App\Services\Mail;
 use NM\Services\Quotes\Models\QuoteRecord;
+use Core\Mail\MailException;
 use NM\Services\Quotes\Quotes\QuotePdfService;
 use NM\Services\Quotes\Quotes\QuoteRepository;
 use NM\Services\Quotes\Quotes\QuoteService;
@@ -43,6 +45,7 @@ final class QuoteController extends Controller
         }
         $this->register_csrf($this->session, 'token');
         $configuration = $this->configuration->values();
+        $mailEnabled = (new Mail($this->factory))->isEnabled();
         return new Response($this->factory->renderWithLayout('app', 'dashboard', [
             'title' => 'Devis',
             'csrf_token' => (new \Core\Security\CsrfTokenManager($this->session, self::TOKEN_NAME))->generateToken(),
@@ -55,6 +58,11 @@ final class QuoteController extends Controller
             'breadcrumbs' => [['label' => 'Ventes'], ['label' => 'Devis']],
             'pdf_enabled' => $configuration['pdf_enabled'],
             'csv_enabled' => $configuration['csv_enabled'],
+            'email_enabled' => $mailEnabled,
+            'can_update' => $user->isSuper() || $user->hasPermission('quotes.update'),
+            'can_manage_items' => $user->isSuper() || $user->hasPermission('quotes.manage_items'),
+            'can_manage_status' => $user->isSuper() || $user->hasPermission('quotes.manage_status'),
+            'can_manage_internal_notes' => $user->isSuper() || $user->hasPermission('quotes.manage_internal_notes'),
         ]));
     }
 
@@ -123,7 +131,7 @@ final class QuoteController extends Controller
 
     public function data(Request $request): Response
     {
-        $this->requireQuoteUser('quotes.view', 'quotes.create');
+        $user = $this->requireQuoteUser('quotes.view', 'quotes.create');
         $this->assertEnabled();
         $status = $request->query->getString('status', 'all');
         $term = trim($request->query->getString('term'));
@@ -145,9 +153,17 @@ final class QuoteController extends Controller
         $quotes = $query->orderBy('created_at', 'DESC')->orderBy('id', 'DESC')
             ->offset(($page - 1) * $perPage)->limit($perPage)->get();
 
+        $data = array_map(static function (QuoteRecord $quote) use ($user): array {
+            $attributes = $quote->toArray();
+            if (!$user->isSuper() && !$user->hasPermission('quotes.manage_internal_notes')) {
+                unset($attributes['internal_note']);
+            }
+            return $attributes;
+        }, $quotes);
+
         return $this->jsonResponse([
             'success' => true,
-            'data' => array_map(static fn(QuoteRecord $quote): array => $quote->toArray(), $quotes),
+            'data' => $data,
             'meta' => [
                 'page' => $page,
                 'per_page' => $perPage,
@@ -155,6 +171,165 @@ final class QuoteController extends Controller
                 'pages' => max(1, (int) ceil($total / $perPage)),
             ],
         ]);
+    }
+
+    public function detail(Request $request): Response
+    {
+        $user = $this->requireQuoteUser('quotes.view', 'quotes.create', 'quotes.update');
+        $this->assertEnabled();
+        $id = $request->query->getInt('id');
+        $quote = $id > 0 ? $this->repository->find($id) : null;
+        if (!$quote instanceof QuoteRecord) {
+            throw new NotFoundHttpException();
+        }
+
+        $attributes = $quote->toArray();
+        if (!$user->isSuper() && !$user->hasPermission('quotes.manage_internal_notes')) {
+            unset($attributes['internal_note']);
+        }
+
+        return $this->jsonResponse([
+            'success' => true,
+            'data' => [
+                'quote' => $attributes,
+                'items' => array_map(
+                    static fn(\NM\Services\Quotes\Models\QuoteItemRecord $item): array => $item->toArray(),
+                    $this->repository->items($id),
+                ),
+                'history' => array_map(
+                    static fn(\NM\Services\Quotes\Models\QuoteHistoryRecord $entry): array => $entry->toArray(),
+                    $this->repository->history($id),
+                ),
+            ],
+        ]);
+    }
+
+    public function update(Request $request): Response
+    {
+        $user = $this->requireQuoteUser('quotes.update');
+        $this->assertEnabled();
+        $data = $request->isJson() ? $request->json() : $request->request->all();
+        $id = filter_var($data['id'] ?? null, FILTER_VALIDATE_INT);
+        $quote = $id !== false && $id > 0 ? $this->repository->find((int) $id) : null;
+        if (!$quote instanceof QuoteRecord) {
+            throw new NotFoundHttpException();
+        }
+
+        $fields = [
+            'customer_name',
+            'customer_email',
+            'customer_phone',
+            'customer_company',
+            'customer_address',
+            'customer_note',
+            'currency',
+            'expires_at',
+        ];
+        $attributes = array_intersect_key($data, array_flip($fields));
+        if (array_key_exists('internal_note', $data)) {
+            if (!$user->isSuper() && !$user->hasPermission('quotes.manage_internal_notes')) {
+                throw new GateException();
+            }
+            $attributes['internal_note'] = $data['internal_note'];
+        }
+
+        $items = null;
+        if (array_key_exists('items', $data)) {
+            if (!$user->isSuper() && !$user->hasPermission('quotes.manage_items')) {
+                throw new GateException();
+            }
+            if (!is_array($data['items']) || !array_is_list($data['items'])) {
+                return $this->jsonResponse(['success' => false, 'error' => 'La liste des lignes est invalide.'], 422);
+            }
+            $items = $data['items'];
+        }
+
+        try {
+            $updated = $this->quotes->update($quote, $attributes, $items, (int) $this->session->getUserId());
+            $updatedAttributes = $updated->toArray();
+            if (!$user->isSuper() && !$user->hasPermission('quotes.manage_internal_notes')) {
+                unset($updatedAttributes['internal_note']);
+            }
+            return $this->jsonResponse([
+                'success' => true,
+                'data' => [
+                    'quote' => $updatedAttributes,
+                    'items' => array_map(
+                        static fn(\NM\Services\Quotes\Models\QuoteItemRecord $item): array => $item->toArray(),
+                        $this->repository->items((int) $updated->getAttribute('id')),
+                    ),
+                ],
+            ]);
+        } catch (InvalidArgumentException $exception) {
+            return $this->jsonResponse(['success' => false, 'error' => $exception->getMessage()], 422);
+        }
+    }
+
+    public function email(Request $request): Response
+    {
+        $this->requireQuoteUser('quotes.update');
+        $this->assertEnabled();
+        $data = $request->isJson() ? $request->json() : $request->request->all();
+        $id = filter_var($data['id'] ?? null, FILTER_VALIDATE_INT);
+        $quote = $id !== false && $id > 0 ? $this->repository->find((int) $id) : null;
+        if (!$quote instanceof QuoteRecord) {
+            throw new NotFoundHttpException();
+        }
+
+        $subject = trim((string) ($data['subject'] ?? ''));
+        $message = trim((string) ($data['message'] ?? ''));
+        if ($subject === '' || strlen($subject) > 190 || str_contains($subject, "\r") || str_contains($subject, "\n")) {
+            return $this->jsonResponse(['success' => false, 'error' => 'L’objet du courriel est invalide.'], 422);
+        }
+        if ($message === '' || strlen($message) > 5000) {
+            return $this->jsonResponse(['success' => false, 'error' => 'Le message doit contenir au maximum 5 000 caractères.'], 422);
+        }
+
+        $mail = new Mail($this->factory);
+        if (!$mail->isEnabled()) {
+            return $this->jsonResponse(['success' => false, 'error' => 'La messagerie n’est pas activée ou configurée.'], 422);
+        }
+        $from = trim((string) env('MAIL_FROM_ADDRESS', ''));
+        if ($from === '') {
+            $fromKey = Mail::userName();
+            $from = $fromKey === '' ? '' : trim((string) env($fromKey, ''));
+        }
+        $recipient = (string) $quote->getAttribute('customer_email');
+        if (filter_var($from, FILTER_VALIDATE_EMAIL) === false
+            || filter_var($recipient, FILTER_VALIDATE_EMAIL) === false) {
+            return $this->jsonResponse(['success' => false, 'error' => 'L’adresse d’expéditeur ou du client est invalide.'], 422);
+        }
+
+        $escapedMessage = nl2br(htmlspecialchars($message, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'));
+        $escapedName = htmlspecialchars(
+            (string) $quote->getAttribute('customer_name'),
+            ENT_QUOTES | ENT_SUBSTITUTE,
+            'UTF-8',
+        );
+        $reference = (string) $quote->getAttribute('reference');
+        $text = 'Bonjour ' . (string) $quote->getAttribute('customer_name')
+            . ",\n\n{$message}\n\nRéférence de votre devis : {$reference}";
+        $html = '<p>Bonjour ' . $escapedName . ',</p><p>' . $escapedMessage . '</p>'
+            . '<p>Référence de votre devis : <strong>'
+            . htmlspecialchars($reference, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')
+            . '</strong></p>';
+
+        try {
+            $mail->send($mail->make($from, $recipient, $subject, $html, $text));
+        } catch (MailException $exception) {
+            return $this->jsonResponse(['success' => false, 'error' => $exception->getMessage()], 422);
+        }
+
+        $this->repository->addHistory(
+            (int) $quote->getAttribute('id'),
+            (int) $this->session->getUserId(),
+            'email_sent',
+            'Courriel envoyé au client.',
+            null,
+            ['sent' => true],
+        );
+
+        return $this->jsonResponse(['success' => true, 'message' => 'Le courriel a été envoyé au client.']);
     }
 
     public function updateStatus(Request $request): Response
