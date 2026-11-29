@@ -1,14 +1,17 @@
 # Gestion des devis
 
-Service indépendant `quotes` — version `1.1.7`. Il fournit un catalogue de
+Service indépendant `quotes` — version `1.1.8`. Il fournit un catalogue de
 produits, services et forfaits, un parcours public de demande, ainsi que des
 outils administratifs de suivi et de réponse commerciale versionnée.
 
 ## Fonctionnalités
 
 - Catalogue public avec catégories, recherche, détail des offres et options.
+- Ajout des offres au panier depuis un dialogue, sans navigation ni
+  rechargement; les opérations sont envoyées par le client API du framework.
 - Panier conservé en session; prix, libellés et options sont recalculés côté
   serveur à partir du catalogue du service.
+- Formulaire HTML de repli sur la fiche d’offre lorsque JavaScript est désactivé.
 - Formulaire de demande avec coordonnées, date souhaitée, budget indicatif et
   pièces jointes PDF/JPG/PNG (cinq fichiers maximum, 10 Mo chacun).
 - Gestion des coordonnées et des lignes de chaque demande, historique des
