@@ -5,7 +5,7 @@
   "description": "Catalogue d’offres, demandes de devis, suivi commercial et propositions chiffrées versionnées.",
   "author": "nooreddinemaiza",
   "repository": "https://github.com/nooreddinemaiza/nm-framework-installable-services",
-  "version": "1.1.9",
+  "version": "1.1.10",
   "framework": {
     "min_version": "3.0.1",
     "max_version": null
@@ -29,11 +29,11 @@
   },
   "package": {
     "type": "zip",
-    "url": "https://github.com/nooreddinemaiza/nm-framework-installable-services/releases/download/quotes-v1.1.9/quotes-1.1.9.zip",
-    "sha256": "b046c0afe0dd0e90bf424182fc3e5b9ecda57b6f13a3a9226ff06771e9b348f8",
+    "url": "https://github.com/nooreddinemaiza/nm-framework-installable-services/releases/download/quotes-v1.1.10/quotes-1.1.10.zip",
+    "sha256": "e3a5975f0a88f8aeecf132e77d50840c0c9297ce73a36212bc9151f20973af92",
     "key_id": "hello-release-2026",
-    "signature": "IwgVmSUqqen12+ydwMzGXAgGsbpCHMskQQx74pnsSjt6hFNy/yBMSFWwfX5K6v3gwsA7uk6H8w0kNG/msao4P0tZCHNkx7wcMszZU9x5V4eZoC61kIf/Bi2SFCA3Zp9hW8oDYYNkE+tWMfR8FkXFNt6wk26+AVKhnmf8WtbNNfxjCwzKA0uTqhe0yPL7rOv4WlUH2wRYFTNmqfobIQEc4TRoJeDnLVen+2X02ZEfEcCFBYSKw4o0n11NLAAjFgCU7HSWUAphWz3sKUzRHQiAowGSZmxcZRG8/zZhG6+IgbXfikM5pGBecVTMuO/jPQknu3uv24OAejUX711zPwToM3yiPbOo3UYts5643os0p67wBsjPqZv0GQtDLBR1H40I1yTsxsIxQpKHgj4VQNvDbUU53XY7En5WmiNIK0bKMEmaTo4ptxjoZ8rBGJTT7NogfbGFzy4v5r7ym3bScfwMWr82OibeviEcNsZ+1PcqHhysUTULobpiAKORLSBugVE/"
+    "signature": "f8qbNSlpuKlLMLauQ9WqxMIOxwuQModCQBZsCJC/uqpeR39sMcaNzjM9FRqp8dnYkNFRw26pVz+rHExkJm7b8K2xHKAoRtezQ8KTgKwbtO4b8VX/CR5vHl5kaBf8qNzr5rzWJd+yGVhp3YJbRzFWY7YX11KjT+jfFag5NdFh2RE6V/4dsJqKD5oQfSK3HSnagU2/weQjd+EndlNM5Kv8DFVckptPR7kyxfj7xprkx0yEo5h6xycrzzEAHx83m2oWbUOkL3GoN9tCg4TTbcblm0abctOqQiuGFEKiWDwHj1rJmhUCLrND5WdD6ZH/bSkJyt3LR104VAiiqWPHnsohjBthlYP0TYlzxQYeE930OPQm8OkzYNhJmICpoA+343fzO7opgDfc1uR5avMIcTa/jNOSxeWzCxSFAXEUekOi8zM4+saeldQjC6+ktx4ApoC0lK1ejISr8dXSTvgUK75nlNS+g3iQsT4mbGouAKb3Fz6O48CXg/mzvVtJnq03WHIM"
   },
-  "published_at": "2026-11-29T23:44:25Z",
+  "published_at": "2026-11-29T23:51:53Z",
   "status": "stable"
 }
