@@ -47,12 +47,14 @@ final class QuotePublicController extends Controller
             throw new NotFoundHttpException();
         }
 
+        $this->register_csrf($this->session, 'token');
         return $this->render('public.quotes.catalog', [
             'quote_catalog' => $listing['data'],
             'quote_catalog_meta' => $listing['meta'],
             'quote_categories' => $this->catalog->categories(),
             'quote_filters' => $filters,
             'quote_cart_count' => $this->cartCount(),
+            'csrf_token' => $this->data['csrf_token'],
         ]);
     }
 
@@ -69,6 +71,20 @@ final class QuotePublicController extends Controller
             'csrf_token' => $this->data['csrf_token'],
             'quote_cart_count' => $this->cartCount(),
         ]);
+    }
+
+    public function itemData(string $id): Response
+    {
+        $this->assertPublic();
+        $itemId = filter_var($id, FILTER_VALIDATE_INT);
+        $item = $itemId !== false && $itemId > 0
+            ? $this->catalog->detailById((int) $itemId)
+            : null;
+        if ($item === null) {
+            throw new NotFoundHttpException();
+        }
+
+        return $this->jsonResponse(['success' => true, 'data' => $item]);
     }
 
     public function cartPage(): Response
@@ -122,38 +138,31 @@ final class QuotePublicController extends Controller
     {
         $this->assertPublic();
         $data = $this->payload($request);
-        $id = filter_var($data['catalog_item_id'] ?? null, FILTER_VALIDATE_INT);
-        $optionIds = $data['option_ids'] ?? [];
-        if ($id === false || $id < 1 || !is_array($optionIds) || !array_is_list($optionIds)) {
-            return $this->jsonResponse(['success' => false, 'error' => 'L’offre ou ses options sont invalides.'], 422);
-        }
         try {
-            $line = $this->catalog->normalizePublicItems([[
-                'catalog_item_id' => $id,
-                'quantity' => $data['quantity'] ?? 1,
-                'option_ids' => $optionIds,
-            ]])[0];
-            $cart = $this->readCart();
-            $sortedOptions = array_map('intval', $optionIds);
-            sort($sortedOptions, SORT_NUMERIC);
-            $lineId = hash('sha256', $id . ':' . implode(',', $sortedOptions));
-            if (isset($cart[$lineId])) {
-                $quantity = (float) $cart[$lineId]['quantity'] + (float) $line['quantity'];
-                if ($quantity > 1000000) {
-                    return $this->jsonResponse(['success' => false, 'error' => 'La quantité totale demandée dépasse la limite autorisée.'], 422);
-                }
-                $cart[$lineId]['quantity'] = $quantity;
-            } else {
-                $cart[$lineId] = [
-                    'catalog_item_id' => $id,
-                    'quantity' => (float) $line['quantity'],
-                    'option_ids' => $sortedOptions,
-                ];
-            }
-            $this->writeCart($cart);
-            return $this->jsonResponse(['success' => true, 'data' => $this->cartPresentation()], 201);
+            return $this->jsonResponse([
+                'success' => true,
+                'data' => $this->storeCartItem($data),
+            ], 201);
         } catch (InvalidArgumentException $exception) {
             return $this->jsonResponse(['success' => false, 'error' => $exception->getMessage()], 422);
+        }
+    }
+
+    public function addCartItemFallback(Request $request): Response
+    {
+        $this->assertPublic();
+        try {
+            $this->storeCartItem($this->payload($request));
+            return new RedirectResponse('/quotes/cart', 303);
+        } catch (InvalidArgumentException $exception) {
+            $message = htmlspecialchars($exception->getMessage(), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+            return new Response(
+                '<!doctype html><html lang="fr"><meta charset="utf-8"><title>Demande de devis</title>'
+                . '<main><h1>Impossible d’ajouter cette offre</h1><p>' . $message . '</p>'
+                . '<p><a href="/quotes/catalog">Retour au catalogue</a></p></main></html>',
+                422,
+                ['Content-Type' => 'text/html; charset=UTF-8'],
+            );
         }
     }
 
@@ -221,6 +230,55 @@ final class QuotePublicController extends Controller
             throw new InvalidArgumentException('Le contenu envoyé est invalide.');
         }
         return $payload;
+    }
+
+    /**
+     * @param array<string, mixed> $data
+     * @return list<array<string, mixed>>
+     */
+    private function storeCartItem(array $data): array
+    {
+        $id = filter_var($data['catalog_item_id'] ?? null, FILTER_VALIDATE_INT);
+        $optionIds = $data['option_ids'] ?? [];
+        if ($optionIds === []) {
+            $optionIds = [];
+            foreach ($data as $key => $value) {
+                if ((str_starts_with((string) $key, 'option_group_')
+                        || str_starts_with((string) $key, 'option-group-'))
+                    && $value !== '') {
+                    $optionIds[] = $value;
+                }
+            }
+        }
+        if ($id === false || $id < 1 || !is_array($optionIds) || !array_is_list($optionIds)) {
+            throw new InvalidArgumentException('L’offre ou ses options sont invalides.');
+        }
+
+        $line = $this->catalog->normalizePublicItems([[
+            'catalog_item_id' => $id,
+            'quantity' => $data['quantity'] ?? 1,
+            'option_ids' => $optionIds,
+        ]])[0];
+        $cart = $this->readCart();
+        $sortedOptions = array_map('intval', $optionIds);
+        sort($sortedOptions, SORT_NUMERIC);
+        $lineId = hash('sha256', $id . ':' . implode(',', $sortedOptions));
+        if (isset($cart[$lineId])) {
+            $quantity = (float) $cart[$lineId]['quantity'] + (float) $line['quantity'];
+            if ($quantity > 1000000) {
+                throw new InvalidArgumentException('La quantité totale demandée dépasse la limite autorisée.');
+            }
+            $cart[$lineId]['quantity'] = $quantity;
+        } else {
+            $cart[$lineId] = [
+                'catalog_item_id' => $id,
+                'quantity' => (float) $line['quantity'],
+                'option_ids' => $sortedOptions,
+            ];
+        }
+        $this->writeCart($cart);
+
+        return $this->cartPresentation();
     }
 
     /**
