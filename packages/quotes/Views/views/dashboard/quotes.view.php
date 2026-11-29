@@ -57,8 +57,12 @@
                             <td><span class="badge text-bg-secondary" x-text="quote.status"></span></td>
                             <td x-text="quote.total + ' ' + quote.currency"></td>
                             <td class="text-end">
+                                <?php if (($pdf_enabled ?? false) === true): ?>
                                 <a class="btn btn-sm btn-outline-primary" x-bind:href="'/dashboard/quotes/pdf?id=' + quote.id">PDF</a>
+                                <?php endif; ?>
+                                <?php if (($csv_enabled ?? false) === true): ?>
                                 <a class="btn btn-sm btn-outline-secondary" x-bind:href="'/dashboard/quotes/csv?id=' + quote.id">CSV</a>
+                                <?php endif; ?>
                             </td>
                         </tr>
                     </template>
