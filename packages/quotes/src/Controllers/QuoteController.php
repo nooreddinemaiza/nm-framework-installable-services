@@ -399,6 +399,12 @@ final class QuoteController extends Controller
             || filter_var($recipient, FILTER_VALIDATE_EMAIL) === false) {
             return $this->jsonResponse(['success' => false, 'error' => 'L’adresse d’expéditeur ou du client est invalide.'], 422);
         }
+        if (!$this->customerAccess->isConfigured()) {
+            return $this->jsonResponse([
+                'success' => false,
+                'error' => 'Configurez APP_URL avec l’adresse publique du site avant d’envoyer un lien client.',
+            ], 422);
+        }
 
         $escapedMessage = nl2br(htmlspecialchars($message, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'));
         $escapedName = htmlspecialchars(
@@ -514,6 +520,12 @@ final class QuoteController extends Controller
             || filter_var($recipient, FILTER_VALIDATE_EMAIL) === false) {
             return $this->jsonResponse(['success' => false, 'error' => 'L’adresse d’expéditeur ou du client est invalide.'], 422);
         }
+        if (!$this->customerAccess->isConfigured()) {
+            return $this->jsonResponse([
+                'success' => false,
+                'error' => 'Configurez APP_URL avec l’adresse publique du site avant d’envoyer un lien client.',
+            ], 422);
+        }
 
         $pdf = $this->pdf->renderResponse($quote, $response, $this->responses->lines((int) $response->getAttribute('id')));
         $temporaryPath = tempnam(sys_get_temp_dir(), 'quote-response-');
@@ -614,10 +626,14 @@ final class QuoteController extends Controller
         $this->requireQuoteUser(
             'quotes.view',
             'quotes.create',
+            'quotes.update',
             'quotes.manage_responses',
             'quotes.manage_items',
             'quotes.manage_status',
+            'quotes.manage_internal_notes',
             'quotes.delete',
+            'quotes.export_pdf',
+            'quotes.export_csv',
         );
         $this->assertEnabled();
         $id = filter_var($attachmentId, FILTER_VALIDATE_INT);
@@ -776,33 +792,40 @@ final class QuoteController extends Controller
         $escapedReference = htmlspecialchars($reference, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
         $confirmationUrl = rtrim((string) env('APP_URL', ''), '/')
             . '/quotes/request/' . rawurlencode($reference) . '/confirmation';
-        $verificationUrl = $this->customerAccess->url($reference, $customerToken);
+        $siteUrlConfigured = $this->customerAccess->isConfigured();
+        $verificationUrl = $siteUrlConfigured ? $this->customerAccess->url($reference, $customerToken) : '';
 
-        $customerStatus = 'sent';
-        try {
-            $mail->send($mail->make(
-                $from,
-                $customerEmail,
-                'Votre demande de devis ' . $reference,
-                '<p>Bonjour ' . $escapedName . ',</p><p>Votre demande a bien été enregistrée.</p>'
-                    . '<p>Référence : <strong>' . $escapedReference . '</strong></p>'
-                    . '<p><a href="' . htmlspecialchars($confirmationUrl, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')
-                    . '">Voir la confirmation</a></p>'
-                    . '<p><a href="' . htmlspecialchars($verificationUrl, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')
-                    . '">Suivre votre demande de devis</a></p>',
-                "Bonjour {$customerName},\n\nVotre demande a bien été enregistrée.\nRéférence : {$reference}\n"
-                    . ($confirmationUrl !== '' ? "\nConfirmation : {$confirmationUrl}" : '')
-                    . "\nSuivi de votre demande : {$verificationUrl}",
-            ));
-        } catch (MailException) {
-            $customerStatus = 'failed';
+        $customerStatus = $siteUrlConfigured ? 'sent' : 'invalid_site_url';
+        if ($customerStatus === 'sent') {
+            try {
+                $mail->send($mail->make(
+                    $from,
+                    $customerEmail,
+                    'Votre demande de devis ' . $reference,
+                    '<p>Bonjour ' . $escapedName . ',</p><p>Votre demande a bien été enregistrée.</p>'
+                        . '<p>Référence : <strong>' . $escapedReference . '</strong></p>'
+                        . '<p><a href="' . htmlspecialchars($confirmationUrl, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')
+                        . '">Voir la confirmation</a></p>'
+                        . '<p><a href="' . htmlspecialchars($verificationUrl, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')
+                        . '">Suivre votre demande de devis</a></p>',
+                    "Bonjour {$customerName},\n\nVotre demande a bien été enregistrée.\nRéférence : {$reference}\n"
+                        . ($confirmationUrl !== '' ? "\nConfirmation : {$confirmationUrl}" : '')
+                        . "\nSuivi de votre demande : {$verificationUrl}",
+                ));
+            } catch (MailException) {
+                $customerStatus = 'failed';
+            }
+        }
+        if ($customerStatus !== 'sent') {
             $this->repository->addHistory(
                 (int) $quote->getAttribute('id'),
                 null,
-                'notification_failed',
-                'L’e-mail de confirmation au client n’a pas pu être envoyé.',
+                $customerStatus === 'failed' ? 'notification_failed' : 'notification_skipped',
+                $customerStatus === 'failed'
+                    ? 'L’e-mail de confirmation au client n’a pas pu être envoyé.'
+                    : 'Le lien client n’a pas été envoyé : APP_URL n’est pas configurée.',
                 null,
-                ['recipient' => 'customer'],
+                ['recipient' => 'customer', 'status' => $customerStatus],
             );
         }
 
