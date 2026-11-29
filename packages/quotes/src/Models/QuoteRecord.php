@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace NM\Services\Quotes\Models;
 
-use Core\Database\Model;
-
-final class QuoteRecord extends Model
+final class QuoteRecord extends QuoteRequest
 {
-    protected static string $table = 'quotes';
 }
