@@ -16,7 +16,12 @@ use NM\Services\Quotes\Models\QuoteRecord;
 use NM\Services\Quotes\Quotes\QuoteCatalogService;
 use NM\Services\Quotes\Quotes\QuoteConfigurationStore;
 use NM\Services\Quotes\Quotes\QuoteRepository;
+use NM\Services\Quotes\Quotes\QuoteResponseService;
 use NM\Services\Quotes\Quotes\QuoteServiceState;
+use NM\Services\Quotes\Quotes\QuoteCustomerAccess;
+use NM\Services\Quotes\Models\QuoteItemRecord;
+use Core\Database\Connection;
+use NM\Services\Quotes\Quotes\Domain\QuoteState;
 
 final class QuotePublicController extends Controller
 {
@@ -26,6 +31,9 @@ final class QuotePublicController extends Controller
         private readonly QuoteConfigurationStore $configuration,
         private readonly QuoteRepository $quotes,
         private readonly QuoteServiceState $serviceState,
+        private readonly QuoteResponseService $responses,
+        private readonly QuoteCustomerAccess $customerAccess,
+        private readonly Connection $connection,
         private readonly ?ViewFactory $factory = null,
     ) {
     }
@@ -128,6 +136,195 @@ final class QuotePublicController extends Controller
         ]);
     }
 
+    public function verification(Request $request, string $reference): Response
+    {
+        $this->serviceState->assertEnabled();
+        $quote = $this->quotes->findByReference($reference);
+        $token = $request->query->get('token');
+        if (!$quote instanceof QuoteRecord || !$this->customerAccess->allows($quote, $token)) {
+            throw new NotFoundHttpException();
+        }
+
+        $responseVersions = [];
+        foreach ($this->responses->versions((int) $quote->getAttribute('id')) as $response) {
+            if (!in_array((string) $response->getAttribute('status'), ['sent', 'accepted', 'rejected'], true)) {
+                continue;
+            }
+            $version = array_intersect_key($response->toArray(), array_flip([
+                'id',
+                'version',
+                'status',
+                'currency',
+                'subtotal',
+                'discount_total',
+                'tax_total',
+                'total',
+                'terms',
+                'valid_until',
+                'sent_at',
+            ]));
+            $version['lines'] = array_map(
+                static fn($line): array => array_intersect_key($line->toArray(), array_flip([
+                    'item_name',
+                    'item_reference',
+                    'description',
+                    'quantity',
+                    'unit_price',
+                    'discount_type',
+                    'discount_value',
+                    'tax_rate',
+                    'tax_amount',
+                    'line_subtotal',
+                    'line_total',
+                    'position',
+                ])),
+                $this->responses->lines((int) $response->getAttribute('id')),
+            );
+            $responseVersions[] = $version;
+        }
+
+        $this->register_csrf($this->session, 'token');
+        $record = $quote->toArray();
+        $publicQuote = array_intersect_key($record, array_flip([
+            'reference',
+            'customer_name',
+            'customer_company',
+            'customer_note',
+            'desired_date',
+            'currency',
+            'subtotal',
+            'discount_total',
+            'tax_total',
+            'total',
+            'status',
+            'created_at',
+            'expires_at',
+        ]));
+        $quoteExpiry = $quote->getAttribute('expires_at');
+        $quoteExpired = is_string($quoteExpiry) && strtotime($quoteExpiry . ' UTC') !== false
+            && strtotime($quoteExpiry . ' UTC') < time();
+        foreach ($responseVersions as &$version) {
+            $validUntil = $version['valid_until'] ?? null;
+            $version['can_accept'] = (string) ($version['status'] ?? '') === 'sent'
+                && (string) ($publicQuote['status'] ?? '') === QuoteState::SENT
+                && !$quoteExpired
+                && (!is_string($validUntil) || $validUntil === '' || $validUntil >= gmdate('Y-m-d'));
+        }
+        unset($version);
+        $response = $this->render('public.quotes.verification', [
+            'quote_verification' => $publicQuote,
+            'quote_items' => array_map(
+                static fn(QuoteItemRecord $item): array => array_intersect_key($item->toArray(), array_flip([
+                    'item_name',
+                    'item_reference',
+                    'description',
+                    'quantity',
+                    'unit_price',
+                    'discount_type',
+                    'discount_value',
+                    'tax_rate',
+                    'tax_amount',
+                    'line_subtotal',
+                    'line_total',
+                    'position',
+                ])),
+                $this->quotes->items((int) $quote->getAttribute('id')),
+            ),
+            'quote_responses' => $responseVersions,
+            'quote_access_token' => $token,
+            'quote_accepted' => $request->query->get('accepted') === '1',
+            'csrf_token' => $this->data['csrf_token'],
+        ]);
+        $response->withHeader('Cache-Control', 'no-store, private');
+        $response->withHeader('Referrer-Policy', 'no-referrer');
+        $response->withHeader('X-Robots-Tag', 'noindex, nofollow');
+        return $response;
+    }
+
+    public function acceptResponse(Request $request, string $reference): Response
+    {
+        $this->serviceState->assertEnabled();
+        $data = $this->payload($request);
+        $token = $data['token'] ?? null;
+        $responseId = filter_var($data['response_id'] ?? null, FILTER_VALIDATE_INT);
+        $quote = $this->quotes->findByReference($reference);
+        if (!$quote instanceof QuoteRecord || !$this->customerAccess->allows($quote, $token)) {
+            throw new NotFoundHttpException();
+        }
+        if ($responseId === false || $responseId < 1) {
+            return $this->acceptanceError(
+                $request,
+                'La proposition demandée est invalide.',
+                422,
+                $reference,
+                (string) $token,
+            );
+        }
+
+        try {
+            $this->connection->transaction(function () use ($reference, $token, $responseId): void {
+                $quote = $this->quotes->findByReference($reference);
+                if (!$quote instanceof QuoteRecord || !$this->customerAccess->allows($quote, $token)) {
+                    throw new NotFoundHttpException();
+                }
+                if ((string) $quote->getAttribute('status') !== QuoteState::SENT) {
+                    throw new InvalidArgumentException('Le statut actuel du devis ne permet plus d’accepter une proposition.');
+                }
+                $quoteExpiry = $quote->getAttribute('expires_at');
+                if (is_string($quoteExpiry) && strtotime($quoteExpiry . ' UTC') !== false
+                    && strtotime($quoteExpiry . ' UTC') < time()) {
+                    throw new InvalidArgumentException('La demande de devis a expiré.');
+                }
+
+                $proposal = $this->responses->find((int) $quote->getAttribute('id'), (int) $responseId);
+                if ($proposal === null || (string) $proposal->getAttribute('status') !== 'sent') {
+                    throw new InvalidArgumentException('Cette proposition n’est plus disponible pour acceptation.');
+                }
+                $validUntil = $proposal->getAttribute('valid_until');
+                if (is_string($validUntil) && $validUntil !== '' && $validUntil < gmdate('Y-m-d')) {
+                    throw new InvalidArgumentException('La date de validité de cette proposition est dépassée.');
+                }
+
+                $updated = QuoteRecord::query()
+                    ->where('id', '=', (int) $quote->getAttribute('id'))
+                    ->where('status', '=', QuoteState::SENT)
+                    ->update([
+                        'status' => QuoteState::ACCEPTED,
+                        'updated_at' => gmdate('Y-m-d H:i:s'),
+                    ]);
+                if ($updated !== 1) {
+                    throw new InvalidArgumentException('Le devis a déjà été mis à jour. Rechargez la page.');
+                }
+                $this->responses->acceptSentResponse(
+                    (int) $quote->getAttribute('id'),
+                    (int) $responseId,
+                );
+                $this->quotes->addHistory(
+                    (int) $quote->getAttribute('id'),
+                    null,
+                    'customer_accepted_response',
+                    'Le client a accepté la version ' . (int) $proposal->getAttribute('version') . '.',
+                    null,
+                    ['response_id' => (int) $responseId],
+                );
+            });
+        } catch (InvalidArgumentException $exception) {
+            return $this->acceptanceError($request, $exception->getMessage(), 409, $reference, (string) $token);
+        }
+
+        if (!$request->isJson()) {
+            return new \Core\Http\RedirectResponse(
+                '/quotes/verification/' . rawurlencode($reference)
+                    . '?token=' . rawurlencode((string) $token) . '&accepted=1',
+                303,
+            );
+        }
+        return $this->jsonResponse([
+            'success' => true,
+            'message' => 'La proposition a été acceptée. Les autres versions en attente ont été refusées.',
+        ]);
+    }
+
     public function cartData(): Response
     {
         $this->assertPublic();
@@ -211,6 +408,35 @@ final class QuotePublicController extends Controller
         if (!$settings['allow_anonymous'] && $this->session->getUserId() === null) {
             throw new GateException();
         }
+    }
+
+    private function acceptanceError(
+        Request $request,
+        string $message,
+        int $status,
+        string $reference,
+        string $token,
+    ): Response
+    {
+        if ($request->isJson()) {
+            return $this->jsonResponse(['success' => false, 'error' => $message], $status);
+        }
+
+        $escapedMessage = htmlspecialchars($message, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+        $verificationUrl = '/quotes/verification/' . rawurlencode($reference) . '?token=' . rawurlencode($token);
+        return new Response(
+            '<!doctype html><html lang="fr"><meta charset="utf-8"><title>Suivi du devis</title>'
+                . '<main><h1>Impossible d’accepter cette proposition</h1><p>' . $escapedMessage . '</p>'
+                . '<p><a href="' . htmlspecialchars($verificationUrl, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')
+                . '">Retourner au suivi du devis</a></p></main></html>',
+            $status,
+            [
+                'Content-Type' => 'text/html; charset=UTF-8',
+                'Cache-Control' => 'no-store, private',
+                'Referrer-Policy' => 'no-referrer',
+                'X-Robots-Tag' => 'noindex, nofollow',
+            ],
+        );
     }
 
     /** @param array<string, mixed> $data */
