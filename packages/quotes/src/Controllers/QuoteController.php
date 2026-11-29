@@ -17,9 +17,13 @@ use Core\Exceptions\Http\NotFoundHttpException;
 use Core\Http\Request;
 use Core\Http\Response;
 use Core\Http\SessionInterface;
+use Core\Database\Connection;
 use Core\View\ViewFactory;
 use App\Helpers\NavbarFactory;
 use NM\Services\Quotes\Quotes\QuoteConfigurationStore;
+use NM\Services\Quotes\Quotes\QuoteAttachmentService;
+use NM\Services\Quotes\Quotes\QuoteCatalogService;
+use NM\Services\Quotes\Quotes\QuoteResponseService;
 use InvalidArgumentException;
 use RuntimeException;
 
@@ -32,13 +36,23 @@ final class QuoteController extends Controller
         private readonly QuotePdfService $pdf,
         private readonly QuoteServiceState $serviceState,
         private readonly QuoteConfigurationStore $configuration,
+        private readonly QuoteCatalogService $catalog,
+        private readonly QuoteResponseService $responses,
+        private readonly QuoteAttachmentService $attachments,
+        private readonly Connection $connection,
         private readonly ?ViewFactory $factory = null,
     ) {
     }
 
     public function index(Request $request): Response
     {
-        $user = $this->requireQuoteUser('quotes.view', 'quotes.create');
+        $user = $this->requireQuoteUser(
+            'quotes.view',
+            'quotes.create',
+            'quotes.manage_responses',
+            'quotes.manage_items',
+            'quotes.manage_status',
+        );
         $this->assertEnabled();
         if (!$this->factory instanceof ViewFactory) {
             throw new \RuntimeException('La fabrique de vues n’est pas disponible.');
@@ -63,6 +77,8 @@ final class QuoteController extends Controller
             'can_manage_items' => $user->isSuper() || $user->hasPermission('quotes.manage_items'),
             'can_manage_status' => $user->isSuper() || $user->hasPermission('quotes.manage_status'),
             'can_manage_internal_notes' => $user->isSuper() || $user->hasPermission('quotes.manage_internal_notes'),
+            'can_manage_responses' => $user->isSuper() || $user->hasPermission('quotes.manage_responses'),
+            'can_manage_catalog' => $user->isSuper() || $user->hasPermission('quotes.catalog.manage'),
         ]));
     }
 
@@ -78,17 +94,29 @@ final class QuoteController extends Controller
         if (is_string($token) && !$this->csrfManager->validateToken($token)) {
             return $this->jsonResponse(['success' => false, 'error' => 'Jeton CSRF invalide.'], 419);
         }
-        $items = $data['items'] ?? null;
-        if (!is_array($items)) {
+        $items = $data['items'] ?? $this->session->get('quotes.cart', null);
+        if (!is_array($items) || $items === []) {
             return $this->jsonResponse(['success' => false, 'error' => 'Au moins une ligne est requise.'], 422);
         }
 
         try {
-            $userId = $this->session->getUserId();
-            $quote = $this->quotes->create($data, array_values($items), $userId);
+            $sessionUserId = $this->session->getUserId();
+            $userId = $sessionUserId === null ? null : (int) $sessionUserId;
+            $normalizedItems = $this->catalog->normalizePublicItems(array_values($items));
+            $uploads = $this->attachments->validateUploads($request->file('attachments'));
+            $quote = $this->connection->transaction(function () use ($data, $normalizedItems, $userId, $uploads): QuoteRecord {
+                $created = $this->quotes->create($data, $normalizedItems, $userId);
+                $this->attachments->storeForQuote((int) $created->getAttribute('id'), $uploads);
+                return $created;
+            });
+            $this->session->set('quotes.last_reference', (string) $quote->getAttribute('reference'));
+            $this->session->delete('quotes.cart');
+            $notifications = $this->sendNewQuoteNotifications($quote);
             return $this->jsonResponse([
                 'success' => true,
                 'reference' => $quote->getAttribute('reference'),
+                'confirmation_url' => '/quotes/request/' . rawurlencode((string) $quote->getAttribute('reference')) . '/confirmation',
+                'notifications' => $notifications,
                 'quote' => [
                     'id' => (int) $quote->getAttribute('id'),
                     'reference' => (string) $quote->getAttribute('reference'),
@@ -117,12 +145,15 @@ final class QuoteController extends Controller
         $brand = $request->query->getInt('brand_id');
         $limit = $request->query->getInt('limit', 20);
         try {
-            $results = $this->quotes->searchCatalog(
-                is_string($term) ? $term : null,
-                $category > 0 ? $category : null,
-                $brand > 0 ? $brand : null,
-                $limit
-            );
+            $listing = $this->catalog->search([
+                'term' => is_string($term) ? $term : null,
+                'category_id' => $category > 0 ? $category : null,
+                'page' => 1,
+                'per_page' => $limit,
+            ]);
+            $results = array_map(function (array $item): array {
+                return $this->catalog->detailById((int) $item['id']) ?? $item;
+            }, $listing['data']);
             return $this->jsonResponse(['success' => true, 'data' => $results]);
         } catch (InvalidArgumentException $exception) {
             return $this->jsonResponse(['success' => false, 'error' => $exception->getMessage()], 422);
@@ -131,7 +162,13 @@ final class QuoteController extends Controller
 
     public function data(Request $request): Response
     {
-        $user = $this->requireQuoteUser('quotes.view', 'quotes.create');
+        $user = $this->requireQuoteUser(
+            'quotes.view',
+            'quotes.create',
+            'quotes.manage_responses',
+            'quotes.manage_items',
+            'quotes.manage_status',
+        );
         $this->assertEnabled();
         $status = $request->query->getString('status', 'all');
         $term = trim($request->query->getString('term'));
@@ -175,7 +212,14 @@ final class QuoteController extends Controller
 
     public function detail(Request $request): Response
     {
-        $user = $this->requireQuoteUser('quotes.view', 'quotes.create', 'quotes.update');
+        $user = $this->requireQuoteUser(
+            'quotes.view',
+            'quotes.create',
+            'quotes.update',
+            'quotes.manage_responses',
+            'quotes.manage_items',
+            'quotes.manage_status',
+        );
         $this->assertEnabled();
         $id = $request->query->getInt('id');
         $quote = $id > 0 ? $this->repository->find($id) : null;
@@ -207,6 +251,22 @@ final class QuoteController extends Controller
                     static fn(\NM\Services\Quotes\Models\QuoteItemRecord $item): array => $item->toArray(),
                     $this->repository->items($id),
                 ),
+                'attachments' => array_map(
+                    static function (\NM\Services\Quotes\Models\QuoteRequestAttachment $attachment): array {
+                        $data = $attachment->toArray();
+                        unset($data['storage_path']);
+                        return $data;
+                    },
+                    $this->attachments->forQuote($id),
+                ),
+                'responses' => array_map(function (\NM\Services\Quotes\Models\QuoteResponse $response): array {
+                    $data = $response->toArray();
+                    $data['lines'] = array_map(
+                        static fn(\NM\Services\Quotes\Models\QuoteResponseLine $line): array => $line->toArray(),
+                        $this->responses->lines((int) $response->getAttribute('id')),
+                    );
+                    return $data;
+                }, $this->responses->versions($id)),
                 'history' => $history,
             ],
         ]);
@@ -232,6 +292,8 @@ final class QuoteController extends Controller
             'customer_note',
             'currency',
             'expires_at',
+            'desired_date',
+            'customer_budget',
         ];
         $attributes = array_intersect_key($data, array_flip($fields));
         if (array_key_exists('internal_note', $data)) {
@@ -343,6 +405,204 @@ final class QuoteController extends Controller
         return $this->jsonResponse(['success' => true, 'message' => 'Le courriel a été envoyé au client.']);
     }
 
+    public function saveResponse(Request $request): Response
+    {
+        $this->requireQuoteUser('quotes.manage_responses');
+        $this->assertEnabled();
+        $data = $request->isJson() ? $request->json() : $request->request->all();
+        $quoteId = filter_var($data['quote_id'] ?? null, FILTER_VALIDATE_INT);
+        $responseId = isset($data['response_id']) && $data['response_id'] !== ''
+            ? filter_var($data['response_id'], FILTER_VALIDATE_INT)
+            : null;
+        $quote = $quoteId !== false && $quoteId > 0 ? $this->repository->find((int) $quoteId) : null;
+        if (!$quote instanceof QuoteRecord) {
+            throw new NotFoundHttpException();
+        }
+        if ($responseId === false || ($responseId !== null && $responseId < 1)
+            || !is_array($data['lines'] ?? null) || !array_is_list($data['lines'])) {
+            return $this->jsonResponse(['success' => false, 'error' => 'La version ou ses lignes sont invalides.'], 422);
+        }
+
+        try {
+            $userId = $this->session->getUserId();
+            $response = $this->responses->saveDraft(
+                $quote,
+                $data['lines'],
+                $data,
+                $responseId === null ? null : (int) $responseId,
+                $userId === null ? null : (int) $userId,
+            );
+            return $this->jsonResponse([
+                'success' => true,
+                'data' => $response->toArray(),
+                'lines' => array_map(
+                    static fn(\NM\Services\Quotes\Models\QuoteResponseLine $line): array => $line->toArray(),
+                    $this->responses->lines((int) $response->getAttribute('id')),
+                ),
+            ], $responseId === null ? 201 : 200);
+        } catch (InvalidArgumentException $exception) {
+            return $this->jsonResponse(['success' => false, 'error' => $exception->getMessage()], 422);
+        }
+    }
+
+    public function sendResponse(Request $request): Response
+    {
+        $this->requireQuoteUser('quotes.manage_responses');
+        $this->assertEnabled();
+        $data = $request->isJson() ? $request->json() : $request->request->all();
+        $quoteId = filter_var($data['quote_id'] ?? null, FILTER_VALIDATE_INT);
+        $responseId = filter_var($data['response_id'] ?? null, FILTER_VALIDATE_INT);
+        $quote = $quoteId !== false && $quoteId > 0 ? $this->repository->find((int) $quoteId) : null;
+        $response = $quote instanceof QuoteRecord && $responseId !== false && $responseId > 0
+            ? $this->responses->find((int) $quote->getAttribute('id'), (int) $responseId)
+            : null;
+        if (!$quote instanceof QuoteRecord || !$response instanceof \NM\Services\Quotes\Models\QuoteResponse) {
+            throw new NotFoundHttpException();
+        }
+        if (!in_array((string) $quote->getAttribute('status'), [
+            \NM\Services\Quotes\Quotes\Domain\QuoteState::NEW,
+            \NM\Services\Quotes\Quotes\Domain\QuoteState::IN_PROGRESS,
+            \NM\Services\Quotes\Quotes\Domain\QuoteState::SENT,
+        ], true)) {
+            return $this->jsonResponse(['success' => false, 'error' => 'Le statut actuel du devis ne permet pas l’envoi d’une offre.'], 422);
+        }
+
+        $mail = new Mail($this->factory);
+        if (!$mail->isEnabled()) {
+            return $this->jsonResponse(['success' => false, 'error' => 'La messagerie n’est pas activée ou configurée.'], 422);
+        }
+        $from = $this->mailFromAddress();
+        $recipient = (string) $quote->getAttribute('customer_email');
+        if (filter_var($from, FILTER_VALIDATE_EMAIL) === false
+            || filter_var($recipient, FILTER_VALIDATE_EMAIL) === false) {
+            return $this->jsonResponse(['success' => false, 'error' => 'L’adresse d’expéditeur ou du client est invalide.'], 422);
+        }
+
+        $pdf = $this->pdf->renderResponse($quote, $response, $this->responses->lines((int) $response->getAttribute('id')));
+        $temporaryPath = tempnam(sys_get_temp_dir(), 'quote-response-');
+        if ($temporaryPath === false || file_put_contents($temporaryPath, $pdf) === false) {
+            if (is_string($temporaryPath) && is_file($temporaryPath)) {
+                unlink($temporaryPath);
+            }
+            throw new RuntimeException('Impossible de préparer le PDF de la réponse.');
+        }
+
+        $reference = (string) $quote->getAttribute('reference');
+        $version = (int) $response->getAttribute('version');
+        $subject = 'Votre proposition ' . $reference . ' — version ' . $version;
+        $text = 'Bonjour ' . (string) $quote->getAttribute('customer_name')
+            . ",\n\nVeuillez trouver en pièce jointe notre proposition commerciale "
+            . $reference . ' (version ' . $version . ').';
+        $html = '<p>Bonjour ' . htmlspecialchars(
+            (string) $quote->getAttribute('customer_name'),
+            ENT_QUOTES | ENT_SUBSTITUTE,
+            'UTF-8',
+        ) . ',</p><p>Veuillez trouver en pièce jointe notre proposition commerciale '
+            . '<strong>' . htmlspecialchars($reference, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')
+            . '</strong> (version ' . $version . ').</p>';
+        try {
+            $message = $mail->make($from, $recipient, $subject, $html, $text)
+                ->attach($temporaryPath, 'proposition-' . $reference . '-v' . $version . '.pdf', 'application/pdf');
+            $mail->send($message);
+        } catch (MailException $exception) {
+            return $this->jsonResponse(['success' => false, 'error' => $exception->getMessage()], 422);
+        } finally {
+            if (is_file($temporaryPath) && !unlink($temporaryPath)) {
+                throw new RuntimeException('Impossible de supprimer le fichier temporaire de la réponse.');
+            }
+        }
+
+        $this->connection->transaction(function () use ($quote, $response): void {
+            $status = (string) $quote->getAttribute('status');
+            if ($status === \NM\Services\Quotes\Quotes\Domain\QuoteState::NEW) {
+                $quote = $this->quotes->transition(
+                    $quote,
+                    \NM\Services\Quotes\Quotes\Domain\QuoteState::IN_PROGRESS,
+                    (int) $this->session->getUserId(),
+                );
+            }
+            if ((string) $quote->getAttribute('status') === \NM\Services\Quotes\Quotes\Domain\QuoteState::IN_PROGRESS) {
+                $quote = $this->quotes->transition(
+                    $quote,
+                    \NM\Services\Quotes\Quotes\Domain\QuoteState::SENT,
+                    (int) $this->session->getUserId(),
+                );
+            }
+            $this->responses->markSent($response);
+            $this->repository->addHistory(
+                (int) $quote->getAttribute('id'),
+                (int) $this->session->getUserId(),
+                'response_sent',
+                'Une version de la proposition commerciale a été envoyée au client.',
+                null,
+                ['response_id' => (int) $response->getAttribute('id'), 'version' => (int) $response->getAttribute('version')],
+            );
+        });
+
+        return $this->jsonResponse(['success' => true, 'message' => 'La proposition chiffrée a été envoyée au client.']);
+    }
+
+    public function responsePdf(Request $request): Response
+    {
+        $this->requireQuoteUser('quotes.view', 'quotes.export_pdf', 'quotes.manage_responses');
+        $this->assertEnabled();
+        if (!$this->configuration->values()['pdf_enabled']) {
+            throw new GateException();
+        }
+        $quoteId = $request->query->getInt('quote_id');
+        $responseId = $request->query->getInt('response_id');
+        $quote = $quoteId > 0 ? $this->repository->find($quoteId) : null;
+        $response = $quote instanceof QuoteRecord
+            ? $this->responses->find($quoteId, $responseId)
+            : null;
+        if (!$quote instanceof QuoteRecord || !$response instanceof \NM\Services\Quotes\Models\QuoteResponse) {
+            throw new NotFoundHttpException();
+        }
+        return new Response($this->pdf->renderResponse($quote, $response, $this->responses->lines($responseId)), 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'inline; filename="proposition-' . $quote->getAttribute('reference')
+                . '-v' . (int) $response->getAttribute('version') . '.pdf"',
+        ]);
+    }
+
+    public function attachment(Request $request, string $attachmentId): Response
+    {
+        $this->requireQuoteUser(
+            'quotes.view',
+            'quotes.create',
+            'quotes.manage_responses',
+            'quotes.manage_items',
+            'quotes.manage_status',
+        );
+        $this->assertEnabled();
+        $id = filter_var($attachmentId, FILTER_VALIDATE_INT);
+        $attachment = $id !== false && $id > 0 ? $this->attachments->find((int) $id) : null;
+        if (!$attachment instanceof \NM\Services\Quotes\Models\QuoteRequestAttachment) {
+            throw new NotFoundHttpException();
+        }
+        $quote = $this->repository->find((int) $attachment->getAttribute('quote_id'));
+        if (!$quote instanceof QuoteRecord) {
+            throw new NotFoundHttpException();
+        }
+        $path = $this->attachments->absolutePath($attachment);
+        if (!is_file($path) || !is_readable($path)) {
+            throw new NotFoundHttpException();
+        }
+        $contents = file_get_contents($path);
+        if (!is_string($contents)) {
+            throw new RuntimeException('Impossible de lire la pièce jointe du devis.');
+        }
+        $name = basename((string) $attachment->getAttribute('original_name'));
+        $fallbackName = preg_replace('/[^A-Za-z0-9._-]/', '_', $name) ?: 'piece-jointe';
+        return new Response($contents, 200, [
+            'Content-Type' => (string) $attachment->getAttribute('mime_type'),
+            'Content-Length' => (string) strlen($contents),
+            'Content-Disposition' => 'attachment; filename="' . $fallbackName
+                . '"; filename*=UTF-8\'\'' . rawurlencode($name),
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
+    }
+
     public function updateStatus(Request $request): Response
     {
         $this->requireQuoteUser('quotes.manage_status');
@@ -357,6 +617,9 @@ final class QuoteController extends Controller
         $userId = $this->session->getUserId();
         try {
             $updated = $this->quotes->transition($quote, $status, $userId);
+            if ($status === \NM\Services\Quotes\Quotes\Domain\QuoteState::ACCEPTED) {
+                $this->responses->markAcceptedForQuote((int) $quote->getAttribute('id'));
+            }
             return $this->jsonResponse(['success' => true, 'data' => $updated->toArray()]);
         } catch (InvalidArgumentException $exception) {
             return $this->jsonResponse(['success' => false, 'error' => $exception->getMessage()], 422);
@@ -418,6 +681,114 @@ final class QuoteController extends Controller
             'Content-Type' => 'text/csv; charset=UTF-8',
             'Content-Disposition' => 'attachment; filename="devis.csv"',
         ]);
+    }
+
+    /** @return array{customer: string, admin: string} */
+    private function sendNewQuoteNotifications(QuoteRecord $quote): array
+    {
+        $mail = new Mail($this->factory);
+        if (!$mail->isEnabled()) {
+            return ['customer' => 'disabled', 'admin' => 'disabled'];
+        }
+
+        $from = $this->mailFromAddress();
+        if (filter_var($from, FILTER_VALIDATE_EMAIL) === false) {
+            return ['customer' => 'invalid_sender', 'admin' => 'invalid_sender'];
+        }
+        $reference = (string) $quote->getAttribute('reference');
+        $customerName = (string) $quote->getAttribute('customer_name');
+        $customerEmail = (string) $quote->getAttribute('customer_email');
+        $escapedName = htmlspecialchars($customerName, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+        $escapedReference = htmlspecialchars($reference, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+        $confirmationUrl = rtrim((string) env('APP_URL', ''), '/')
+            . '/quotes/request/' . rawurlencode($reference) . '/confirmation';
+
+        $customerStatus = 'sent';
+        try {
+            $mail->send($mail->make(
+                $from,
+                $customerEmail,
+                'Votre demande de devis ' . $reference,
+                '<p>Bonjour ' . $escapedName . ',</p><p>Votre demande a bien été enregistrée.</p>'
+                    . '<p>Référence : <strong>' . $escapedReference . '</strong></p>'
+                    . '<p><a href="' . htmlspecialchars($confirmationUrl, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')
+                    . '">Voir la confirmation</a></p>',
+                "Bonjour {$customerName},\n\nVotre demande a bien été enregistrée.\nRéférence : {$reference}\n"
+                    . ($confirmationUrl !== '' ? "\nConfirmation : {$confirmationUrl}" : ''),
+            ));
+        } catch (MailException) {
+            $customerStatus = 'failed';
+            $this->repository->addHistory(
+                (int) $quote->getAttribute('id'),
+                null,
+                'notification_failed',
+                'L’e-mail de confirmation au client n’a pas pu être envoyé.',
+                null,
+                ['recipient' => 'customer'],
+            );
+        }
+
+        $settings = $this->configuration->values();
+        $adminRecipient = trim((string) ($settings['notification_email'] ?? ''));
+        if ($adminRecipient === '') {
+            $adminRecipient = trim((string) env('APP_ADMIN_EMAIL', ''));
+        }
+        if ($adminRecipient === '') {
+            $adminStatus = 'not_configured';
+        } elseif (filter_var($adminRecipient, FILTER_VALIDATE_EMAIL) === false) {
+            $adminStatus = 'invalid_recipient';
+        } else {
+            $adminStatus = 'sent';
+            try {
+                $mail->send($mail->make(
+                    $from,
+                    $adminRecipient,
+                    'Nouvelle demande de devis ' . $reference,
+                    '<p>Une nouvelle demande de devis a été reçue.</p>'
+                        . '<p>Référence : <strong>' . $escapedReference . '</strong></p>'
+                        . '<p>Demandeur : ' . $escapedName . ' (' . htmlspecialchars(
+                            $customerEmail,
+                            ENT_QUOTES | ENT_SUBSTITUTE,
+                            'UTF-8',
+                        ) . ')</p>',
+                    "Nouvelle demande de devis.\nRéférence : {$reference}\n"
+                        . "Demandeur : {$customerName} ({$customerEmail})",
+                ));
+            } catch (MailException) {
+                $adminStatus = 'failed';
+                $this->repository->addHistory(
+                    (int) $quote->getAttribute('id'),
+                    null,
+                    'notification_failed',
+                    'L’e-mail de notification à l’administrateur n’a pas pu être envoyé.',
+                    null,
+                    ['recipient' => 'admin'],
+                );
+            }
+        }
+
+        if ($adminStatus === 'not_configured' || $adminStatus === 'invalid_recipient') {
+            $this->repository->addHistory(
+                (int) $quote->getAttribute('id'),
+                null,
+                'notification_skipped',
+                'La notification administrateur n’a pas été envoyée : destinataire non configuré.',
+                null,
+                ['recipient' => 'admin', 'status' => $adminStatus],
+            );
+        }
+
+        return ['customer' => $customerStatus, 'admin' => $adminStatus];
+    }
+
+    private function mailFromAddress(): string
+    {
+        $from = trim((string) env('MAIL_FROM_ADDRESS', ''));
+        if ($from === '') {
+            $fromKey = Mail::userName();
+            $from = $fromKey === '' ? '' : trim((string) env($fromKey, ''));
+        }
+        return $from;
     }
 
     private function requireQuoteUser(string ...$permissions): User
