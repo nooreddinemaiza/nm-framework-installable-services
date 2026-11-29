@@ -3,7 +3,7 @@
   "id": "quotes",
   "name": "Gestion des devis",
   "description": "Demandes publiques de devis, suivi commercial, historique et exports.",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "author": "nooreddinemaiza",
   "namespace": "NM\\Services\\Quotes",
   "provider": "NM\\Services\\Quotes\\Providers\\QuotesServiceProvider",
@@ -24,6 +24,7 @@
   "components": {
     "routes": true,
     "migrations": true,
+    "seeders": true,
     "views": true,
     "config": false,
     "resources": true
