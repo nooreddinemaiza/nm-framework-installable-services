@@ -10,6 +10,8 @@ $escape = static fn(mixed $value): string => htmlspecialchars((string) $value, E
     data-can-manage-items="<?= ($can_manage_items ?? false) ? '1' : '0' ?>"
     data-can-manage-status="<?= ($can_manage_status ?? false) ? '1' : '0' ?>"
     data-can-manage-internal-notes="<?= ($can_manage_internal_notes ?? false) ? '1' : '0' ?>"
+    data-can-manage-responses="<?= ($can_manage_responses ?? false) ? '1' : '0' ?>"
+    data-can-send-email="<?= ($email_enabled ?? false) ? '1' : '0' ?>"
     class="mx-auto max-w-screen-2xl space-y-6 p-4 sm:p-6"
 >
     <header class="flex flex-col gap-4 border-b border-slate-200 pb-5 dark:border-slate-800 sm:flex-row sm:items-end sm:justify-between">
@@ -19,6 +21,9 @@ $escape = static fn(mixed $value): string => htmlspecialchars((string) $value, E
             <p class="mt-1 max-w-2xl text-sm text-slate-600 dark:text-slate-400">Retrouvez les demandes, ajustez les lignes et gardez l’historique des échanges au même endroit.</p>
         </div>
         <div class="flex flex-wrap gap-2">
+            <?php if (($can_manage_catalog ?? false) === true): ?>
+                <a href="/dashboard/quotes/catalog" class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-800 shadow-sm transition hover:border-[#10302c] dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100">Gérer le catalogue</a>
+            <?php endif; ?>
             <button type="button" data-quotes-refresh class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-800 shadow-sm transition hover:border-slate-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100">
                 Actualiser
             </button>
@@ -55,14 +60,13 @@ $escape = static fn(mixed $value): string => htmlspecialchars((string) $value, E
             <span class="sr-only">Filtrer par statut</span>
             <select data-quotes-status class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-200 dark:border-slate-700 dark:bg-slate-950 dark:text-white sm:min-w-52">
                 <option value="all">Tous les statuts</option>
-                <option value="pending">En attente</option>
-                <option value="processing">En préparation</option>
+                <option value="new">Nouvelle</option>
+                <option value="in_progress">En préparation</option>
                 <option value="sent">Envoyé</option>
                 <option value="accepted">Accepté</option>
                 <option value="rejected">Refusé</option>
-                <option value="expired">Expiré</option>
+                <option value="archived">Archivé</option>
                 <option value="converted">Converti</option>
-                <option value="cancelled">Annulé</option>
             </select>
         </label>
     </div>
@@ -125,18 +129,19 @@ $escape = static fn(mixed $value): string => htmlspecialchars((string) $value, E
                                 <p class="text-xs font-bold uppercase tracking-wide text-slate-500">Suivi</p>
                                 <p class="mt-2 text-sm">Créé le <strong data-quote-created></strong></p>
                                 <p class="mt-1 text-sm">Expire le <strong data-quote-expires></strong></p>
+                                <p class="mt-1 text-sm">Date souhaitée <strong data-quote-desired-date></strong></p>
+                                <p class="mt-1 text-sm">Budget indicatif <strong data-quote-budget></strong></p>
                                 <?php if (($can_manage_status ?? false) === true): ?>
                                     <div class="mt-3 flex items-center gap-2">
                                         <label for="quote-status-select" class="text-sm font-semibold">Statut</label>
                                         <select id="quote-status-select" data-quote-status class="min-w-36 rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-sm dark:border-slate-700 dark:bg-slate-900">
-                                            <option value="pending">En attente</option>
-                                            <option value="processing">En préparation</option>
+                                            <option value="new">Nouvelle</option>
+                                            <option value="in_progress">En préparation</option>
                                             <option value="sent">Envoyé</option>
                                             <option value="accepted">Accepté</option>
                                             <option value="rejected">Refusé</option>
-                                            <option value="expired">Expiré</option>
+                                            <option value="archived">Archivé</option>
                                             <option value="converted">Converti</option>
-                                            <option value="cancelled">Annulé</option>
                                         </select>
                                         <button type="button" data-quote-save-status class="rounded-lg bg-[#10302c] px-3 py-1.5 text-sm font-bold text-white">Appliquer</button>
                                     </div>
@@ -152,6 +157,9 @@ $escape = static fn(mixed $value): string => htmlspecialchars((string) $value, E
                             <?php endif; ?>
                             <?php if (($email_enabled ?? false) === true && ($can_update ?? false) === true): ?>
                                 <button type="button" data-quote-email-toggle class="rounded-lg border border-[#10302c] px-4 py-2 text-sm font-bold text-[#10302c] dark:border-emerald-500 dark:text-emerald-300">Écrire au client</button>
+                            <?php endif; ?>
+                            <?php if (($can_manage_responses ?? false) === true): ?>
+                                <button type="button" data-quote-response-toggle class="rounded-lg border border-orange-500 px-4 py-2 text-sm font-bold text-orange-800 dark:text-orange-300">Préparer une proposition</button>
                             <?php endif; ?>
                             <?php if (($pdf_enabled ?? false) === true): ?>
                                 <a data-quote-pdf target="_blank" rel="noopener" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold dark:border-slate-700">PDF</a>
@@ -175,6 +183,23 @@ $escape = static fn(mixed $value): string => htmlspecialchars((string) $value, E
                                 <tbody data-quote-lines class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
                             </table>
                         </div>
+                    </section>
+
+                    <section class="rounded-xl border border-slate-200 p-4 dark:border-slate-800">
+                        <div class="flex items-center justify-between gap-3">
+                            <div><h3 class="font-bold">Pièces jointes du client</h3><p class="mt-1 text-xs text-slate-500">Fichiers conservés dans le stockage privé du service.</p></div>
+                        </div>
+                        <ul data-quote-attachments class="mt-3 flex flex-wrap gap-2"></ul>
+                    </section>
+
+                    <section class="rounded-xl border border-slate-200 p-4 dark:border-slate-800">
+                        <div class="flex items-center justify-between gap-3">
+                            <div><h3 class="font-bold">Propositions commerciales</h3><p class="mt-1 text-xs text-slate-500">Chaque envoi crée une nouvelle version, conservée avec son PDF.</p></div>
+                            <?php if (($can_manage_responses ?? false) === true): ?>
+                                <button type="button" data-quote-response-toggle class="rounded-lg bg-[#10302c] px-3 py-2 text-sm font-bold text-white">Nouvelle version</button>
+                            <?php endif; ?>
+                        </div>
+                        <ol data-quote-responses class="mt-3 space-y-2"></ol>
                     </section>
 
                     <div class="grid gap-4 sm:grid-cols-2">
@@ -208,6 +233,8 @@ $escape = static fn(mixed $value): string => htmlspecialchars((string) $value, E
                             'customer_phone' => ['Téléphone', 'text'],
                             'customer_company' => ['Société', 'text'],
                             'expires_at' => ['Date d’expiration', 'date'],
+                            'desired_date' => ['Date souhaitée', 'date'],
+                            'customer_budget' => ['Budget indicatif', 'number'],
                             'currency' => ['Devise', 'text'],
                         ] as $field => [$label, $type]): ?>
                             <label class="grid gap-1 text-sm font-semibold">
@@ -251,6 +278,27 @@ $escape = static fn(mixed $value): string => htmlspecialchars((string) $value, E
                         <button type="submit" class="rounded-lg bg-orange-500 px-5 py-2 text-sm font-bold text-white hover:bg-orange-600">Enregistrer les modifications</button>
                     </div>
                 </form>
+
+                <?php if (($can_manage_responses ?? false) === true): ?>
+                    <form data-quote-response-form hidden class="space-y-5">
+                        <div class="flex items-start justify-between gap-3">
+                            <div><h3 class="text-xl font-black">Préparer une proposition</h3><p class="mt-1 text-sm text-slate-500">Les lignes reprennent la demande. Les modifications n’altèrent pas les articles d’origine.</p></div>
+                            <button type="button" data-quote-cancel-response class="rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold dark:border-slate-700">Retour</button>
+                        </div>
+                        <input type="hidden" name="response_id">
+                        <div data-quote-response-lines class="space-y-3"></div>
+                        <div class="grid gap-3 sm:grid-cols-2">
+                            <label class="grid gap-1 text-sm font-semibold"><span>Devise</span><input name="currency" required minlength="3" maxlength="3" class="rounded-lg border border-slate-300 bg-white px-3 py-2 font-normal uppercase dark:border-slate-700 dark:bg-slate-950"></label>
+                            <label class="grid gap-1 text-sm font-semibold"><span>Valide jusqu’au</span><input name="valid_until" type="date" class="rounded-lg border border-slate-300 bg-white px-3 py-2 font-normal dark:border-slate-700 dark:bg-slate-950"></label>
+                            <label class="grid gap-1 text-sm font-semibold sm:col-span-2"><span>Conditions commerciales</span><textarea name="terms" rows="4" maxlength="5000" class="rounded-lg border border-slate-300 bg-white px-3 py-2 font-normal dark:border-slate-700 dark:bg-slate-950"></textarea></label>
+                        </div>
+                        <div data-quote-response-feedback class="text-sm" role="status" aria-live="polite"></div>
+                        <div class="flex flex-wrap justify-end gap-2 border-t border-slate-200 pt-4 dark:border-slate-800">
+                            <button type="submit" class="rounded-lg border border-[#10302c] px-4 py-2 text-sm font-bold text-[#10302c] dark:text-emerald-300">Enregistrer le brouillon</button>
+                            <button type="button" data-quote-send-response class="rounded-lg bg-[#10302c] px-4 py-2 text-sm font-bold text-white">Envoyer au client par e-mail</button>
+                        </div>
+                    </form>
+                <?php endif; ?>
 
                 <?php if (($email_enabled ?? false) === true && ($can_update ?? false) === true): ?>
                     <form data-quote-email-form hidden class="space-y-4">
