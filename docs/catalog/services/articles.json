@@ -5,7 +5,7 @@
   "description": "Gestion d’articles publics, catégories, statistiques de consultation et interface d’administration.",
   "author": "nooreddinemaiza",
   "repository": "https://github.com/nooreddinemaiza/nm-framework-installable-services",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "framework": {
     "min_version": "3.0.1",
     "max_version": null
@@ -22,17 +22,18 @@
   "components": {
     "routes": true,
     "migrations": true,
+    "seeders": true,
     "views": true,
     "config": false,
     "resources": true
   },
   "package": {
     "type": "zip",
-    "url": "https://github.com/nooreddinemaiza/nm-framework-installable-services/releases/download/articles-v1.0.1/articles-1.0.1.zip",
-    "sha256": "de9977f5e4d138be3c7521fb10a18b0df172329647ed97117a0aed46b6733f9d",
+    "url": "https://github.com/nooreddinemaiza/nm-framework-installable-services/releases/download/articles-v1.0.2/articles-1.0.2.zip",
+    "sha256": "2e600bb061025a332af042b5560b8d2a6e37edcf17f3f4e551a251bb62279746",
     "key_id": "hello-release-2026",
-    "signature": "RhILc0uLxt2lyt+jvAfghDcxBHCCl93JwTuGpSxuYGWKYUW78c40vOggI43EadNJkibOJwTT7SONXLJevf7nmZheDA6c3LebcNNZf/uInSkHP3pyzM9JtNo9z8jrREa23TGlsCljlFeQWCWssmqok1n76sP/4qIpEJ9H2IGr3WWo2MXG4q1KeFkWTxLncEp9MPPciuumeNrfkcHfH4vQljrncdrKTDkbTIFY2e6LWUj7SzZRrLm9zBpEECn6vzOqOcZjQFoCVyH03LH85XUI00zp6RwrJW4rza/7Sk/bR95J9uIvVPwMNN0sHNsR8HJ298dUd/bGnc+slr80wTd8H6TS/fTK/S0I8rujs/zl1vrq+ahjO/Opt7qKKxGFBXQGyTg9jz7FdUMIKPaoTfzGbZ0J24sgFqJ043jFqoxpEZR0OHrwklwFYsA4wIlMqeD5A8ncIsYnmo9etWSBdUYUMFte8nWRwbimkIOMXLlW1HGH0MzbOQJqmBJ9hUIhPhkF"
+    "signature": "TP89QJwpHBCT+QFQy7Ux0OvB1bj3ODictQHP15ai61vomPnKBehIkLXERq5RcZssLEjoWyvk9ApyPEG3y+4br15D14AcLZiZzzg1bft7KeUiqRAVKSC97DqRP156rQjt1oGqAwWKywfNpYQkb2BI85al/1J52S2qhssnasrrUnDBMEibHRar6ZXtJDOUi1fOu2Sj5JyI7/ED3wMzSslfGk+A+60dH4sN+0fDCoxoO4MLKotI3Kw2YK703TVNhoZoBK++6DurhcWWUm4Rzaco0HRR7yYVNLEd0vk52Y0b83h0Ew7zhsCENw9A1feQCBzJzUyvuBRihkUkGxmaWMPWGQK+myAa4cIS9A4irQqStZqM0AiEtc0HP3btyhOCH+M1a0Mu91jHePCLgbcWXZd4LjGOkT+bHM6etR4TBNn/6ITUTn8YRZXbRzLzNsW6CO2SAoTRJ7FvfKGUgDuMWj4mUDJdB2Pn58kGX3GBtd2ndAaMBxl1AZkIeIsKmshh5WZ8"
   },
-  "published_at": "2026-11-27T17:42:33Z",
+  "published_at": "2026-11-29T15:24:56Z",
   "status": "stable"
 }
