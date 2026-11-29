@@ -24,6 +24,7 @@ $resolveController = static fn(bool $withView = false): QuoteController => new Q
     app()->get(QuoteRepository::class),
     app()->get(QuotePdfService::class),
     app()->get(QuoteServiceState::class),
+    app()->get(QuoteConfigurationStore::class),
     $withView ? app()->viewFactory() : null
 );
 $resolveConfigurationController = static fn(): QuoteConfigurationController => new QuoteConfigurationController(
