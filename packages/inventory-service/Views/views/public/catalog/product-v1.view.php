@@ -16,7 +16,7 @@ $seoKeywordSets = [
 ];
 $seoKeywords = [];
 foreach ($seoKeywordSets as $seoTagSet) {
-    array_push($seoKeywords, ...\App\Catalog\SeoTags::parse($seoTagSet));
+    array_push($seoKeywords, ...\NM\Services\InventoryService\Catalog\SeoTags::parse($seoTagSet));
 }
 $seoKeywords = implode(', ', array_unique($seoKeywords));
 $seoDescriptionLength = function_exists('iconv_strlen')
@@ -143,7 +143,7 @@ $details = array_filter([
     'Marque' => $product['brand_name'] ?? '',
     'Fabricant' => $product['manufacturer'] ?? '',
 ], static fn($value) => $value !== null && $value !== '');
-$productTags = \App\Catalog\SeoTags::parse($product['seo_tags'] ?? '');
+$productTags = \NM\Services\InventoryService\Catalog\SeoTags::parse($product['seo_tags'] ?? '');
 
 $shareIcon = '<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path stroke-linecap="round" stroke-linejoin="round" d="m8.7 10.7 6.6-4.4m-6.6 7 6.6 4.4"/></svg>';
 $linkIcon = '<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13.2 10.8a4 4 0 0 1 0 5.6l-2.4 2.4a4 4 0 0 1-5.6-5.6l1.2-1.2m9.2-3.2 1.2-1.2a4 4 0 0 0-5.6-5.6L9.6 5.2a4 4 0 0 0 0 5.6"/></svg>';
@@ -388,7 +388,7 @@ $renderMedia = static function (array $item, string $fallbackAlt, bool $eager) u
                     <ul class="mt-6 flex flex-wrap gap-2" aria-label="Tags">
                         <?php foreach ($productTags as $tag): ?>
                             <li>
-                                <a href="/tags/<?= $escape(rawurlencode(\App\Catalog\SeoTags::slug($tag))) ?>"
+                                <a href="/tags/<?= $escape(rawurlencode(\NM\Services\InventoryService\Catalog\SeoTags::slug($tag))) ?>"
                                     class="inline-flex rounded-md bg-zinc-100 px-2.5 py-1 text-xs font-medium text-zinc-700 transition hover:bg-emerald-50 hover:text-emerald-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-emerald-400/10 dark:hover:text-emerald-300 <?= $focus ?>"><?= $escape($tag) ?></a>
                             </li>
                         <?php endforeach; ?>
