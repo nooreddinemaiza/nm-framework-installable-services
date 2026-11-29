@@ -7,6 +7,8 @@ consultation et interface d’administration.
 
 Le paquet ne dépend d’aucun autre service installable. Le framework hôte fournit
 les utilisateurs, paramètres, permissions, rendu des vues et base de données.
+Le seeder `Database/Seeders/PermissionsSeeder.php` déclare les permissions
+`articles.*` et les attribue aux rôles super-administrateur et administrateur.
 
 Routes publiques : `/articles` et `/articles/{slug}`. Le tableau de bord est
 disponible sur `/dashboard/articles`; la ressource d’administration est servie
