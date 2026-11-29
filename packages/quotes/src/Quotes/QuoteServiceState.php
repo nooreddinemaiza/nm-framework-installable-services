@@ -15,10 +15,8 @@ final class QuoteServiceState
 
     public function assertEnabled(): void
     {
-        foreach (['inventory-service', 'quotes'] as $serviceId) {
-            if ($this->services->status($serviceId) !== 'active') {
-                throw new ServiceNotInstalledException("Le service requis [{$serviceId}] n’est pas actif.");
-            }
+        if ($this->services->status('quotes') !== 'active') {
+            throw new ServiceNotInstalledException('Le service requis [quotes] n’est pas actif.');
         }
     }
 }
