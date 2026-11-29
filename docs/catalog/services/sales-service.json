@@ -5,7 +5,7 @@
   "description": "Service ventes: applications clientes, cles d'acces, connecteurs, paniers, commandes, paiements et interface boutique.",
   "author": "nooreddinemaiza",
   "repository": "https://github.com/nooreddinemaiza/nm-framework-installable-services",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "framework": {
     "min_version": "3.0.1",
     "max_version": null
@@ -24,17 +24,18 @@
   "components": {
     "routes": true,
     "migrations": true,
+    "seeders": true,
     "views": true,
     "config": true,
     "resources": true
   },
   "package": {
     "type": "zip",
-    "url": "https://github.com/nooreddinemaiza/nm-framework-installable-services/releases/download/sales-service-v1.0.0/sales-service-1.0.0.zip",
-    "sha256": "e05f4809c8a3780a8f52494cf9ff7641b2fb7416d91b6718253a58a6631d40a3",
+    "url": "https://github.com/nooreddinemaiza/nm-framework-installable-services/releases/download/sales-service-v1.0.1/sales-service-1.0.1.zip",
+    "sha256": "ac38bc6b8ad16e7cf9fc309f20c4e0dfb268f486dd1462853120311d391bdb03",
     "key_id": "hello-release-2026",
-    "signature": "tyU+ksJAu2oSsq7KL2/nY3TvAtfP3Dl+vbR9yIiAZtM6WMiJNLuyGGIXosPURevnuwrqtZRgxsxFyZFoNFHfP90DhgVYBi3T3ooYOUDg3cKyileH28rR3AjYFonP9Gvaajs76ZzpSfhqUmDZWvMkVZjze3dA6FZ80QpY46gPx1e4Wh/BZNRx8JhS/EW7dsJcJKtvavib6TAjMni0ztW1vf30uzkAYx1ilyH95E0A12XWECFpXKXUGkdJelW04VPPZxtIGErzuuyY/mpspz1QRwbnv0VDFyV7qQ0eqOe4ytWjJChiDsr0knJBovEzG1QA0jHYarzfgcbxx3BNhuc0QT3ZPkYxXYzX8G7jPQPnZsRkPZlKW3CiLTqLEs7If3SSFGvwzzKq8RTSBvEtcRzNecD0PjEnWVBKPNZ0h8D/p1hGnb/m6yFNqv5yK1njzC3+OT4QPBAygyVNUF7FX/LZ7KwSibgzah4YE2YWzUGk8jaa0kPiW7Tbaq4x2wqAMk3L"
+    "signature": "GSvZl7TfQkbNfmD+pFqzWPegz0onZgmfCNc50wpqOsi5QSehQYz32xjgVJWngGiFO3E+p6CyGdxQeoyVSsp+bc3aWcEuZ6viWcy6hADpjWeGmfDYRmaSDKmTgkYthgErfzYDkwJ9Uf4pI5ra1D0t1dDY6u3zK7S9gxZDqBXocF59XF7RIKgt6wiEwCc6OKWQ00xdNvSb2toY2isj1qvq03hU8l76en+iZ42CEwqOuAR8/6Pe83axR1DYH33HjeeUFUXXj2jbpQ2jfv7IxTTCkKzPpmUhPCSEOe75p7JmSsZK1IRBGwjZlxkkz/ZLnWTW7D7D/qgLu8gcsKp/85FNbNYjvjkUa0hkcb4n//Rremr6pnWAEOQTeo3j0wEmrbtnMQZx145Av/R5YLR9LLCRNFzX8RR7qPueZ1k+lPSYIp9JBM0ZbaAj3iz7q1gGBp902BybH5oaz2NcigGjrJSj1Wcb9IW5wQ3egMYy2mBn7Zhlm+9L/vmy8q5iLiQWRqdr"
   },
-  "published_at": "2026-11-22T22:13:56Z",
+  "published_at": "2026-11-29T15:38:39Z",
   "status": "stable"
 }
