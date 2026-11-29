@@ -15,7 +15,7 @@ final class PermissionsSeeder extends Seeder
         'quotes.view' => 'Consulter les devis.',
         'quotes.create' => 'Créer des devis.',
         'quotes.update' => 'Modifier les informations et les lignes des devis.',
-        'quotes.delete' => 'Supprimer ou archiver les devis autorisés.',
+        'quotes.delete' => 'Supprimer définitivement les devis.',
         'quotes.manage_status' => 'Modifier les statuts des devis.',
         'quotes.export_csv' => 'Exporter les devis au format CSV.',
         'quotes.export_pdf' => 'Exporter les devis au format PDF.',
