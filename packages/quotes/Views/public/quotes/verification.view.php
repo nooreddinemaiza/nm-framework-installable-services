@@ -148,7 +148,7 @@ $formatMoney = static fn(mixed $value, string $currency): string =>
                                 <dt class="text-[#66756b] dark:text-[#aebdb0]">Sous-total</dt>
                                 <dd class="text-right font-semibold"><?= $escape($formatMoney($response['subtotal'] ?? 0, (string) ($response['currency'] ?? 'MAD'))) ?></dd>
                                 <dt class="text-[#66756b] dark:text-[#aebdb0]">Remises</dt>
-                                <dd class="text-right font-semibold">−<?= $escape($formatMoney($response['discount_total'] ?? 0, (string) ($response['currency'] ?? 'MAD'))) ?></dd>
+                                <dd class="text-right font-semibold">-<?= $escape($formatMoney($response['discount_total'] ?? 0, (string) ($response['currency'] ?? 'MAD'))) ?></dd>
                                 <dt class="text-[#66756b] dark:text-[#aebdb0]">Taxes</dt>
                                 <dd class="text-right font-semibold"><?= $escape($formatMoney($response['tax_total'] ?? 0, (string) ($response['currency'] ?? 'MAD'))) ?></dd>
                                 <dt class="border-t border-[#dce3db] pt-2 font-black dark:border-[#30433a]">Total proposé</dt>
