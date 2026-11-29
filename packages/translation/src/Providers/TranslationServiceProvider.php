@@ -13,6 +13,7 @@ use Core\Translation\TranslatorInterface;
 use InvalidArgumentException;
 use NM\Services\Translation\Services\CompositeTranslator;
 use NM\Services\Translation\Services\TranslationManager;
+use NM\Services\Translation\Services\TranslationConfigurationStore;
 use NM\Services\Translation\Services\TranslationServiceState;
 use NM\Services\Translation\Services\TranslationSourceRegistry;
 use NM\Services\Translation\Sources\FileTranslationSource;
