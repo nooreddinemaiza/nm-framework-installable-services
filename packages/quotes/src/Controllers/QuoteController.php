@@ -188,6 +188,17 @@ final class QuoteController extends Controller
             unset($attributes['internal_note']);
         }
 
+        $history = array_map(
+            static fn(\NM\Services\Quotes\Models\QuoteHistoryRecord $entry): array => $entry->toArray(),
+            $this->repository->history($id),
+        );
+        if (!$user->isSuper() && !$user->hasPermission('quotes.manage_internal_notes')) {
+            foreach ($history as &$entry) {
+                unset($entry['old_values'], $entry['new_values']);
+            }
+            unset($entry);
+        }
+
         return $this->jsonResponse([
             'success' => true,
             'data' => [
@@ -196,10 +207,7 @@ final class QuoteController extends Controller
                     static fn(\NM\Services\Quotes\Models\QuoteItemRecord $item): array => $item->toArray(),
                     $this->repository->items($id),
                 ),
-                'history' => array_map(
-                    static fn(\NM\Services\Quotes\Models\QuoteHistoryRecord $entry): array => $entry->toArray(),
-                    $this->repository->history($id),
-                ),
+                'history' => $history,
             ],
         ]);
     }
@@ -276,8 +284,11 @@ final class QuoteController extends Controller
             throw new NotFoundHttpException();
         }
 
-        $subject = trim((string) ($data['subject'] ?? ''));
-        $message = trim((string) ($data['message'] ?? ''));
+        if (!is_string($data['subject'] ?? null) || !is_string($data['message'] ?? null)) {
+            return $this->jsonResponse(['success' => false, 'error' => 'Le sujet et le message sont obligatoires.'], 422);
+        }
+        $subject = trim($data['subject']);
+        $message = trim($data['message']);
         if ($subject === '' || strlen($subject) > 190 || str_contains($subject, "\r") || str_contains($subject, "\n")) {
             return $this->jsonResponse(['success' => false, 'error' => 'L’objet du courriel est invalide.'], 422);
         }
