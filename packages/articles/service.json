@@ -3,7 +3,7 @@
   "id": "articles",
   "name": "Articles",
   "description": "Gestion d’articles publics, catégories, statistiques de consultation et interface d’administration.",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "author": "nooreddinemaiza",
   "namespace": "NM\\Services\\Articles",
   "provider": "NM\\Services\\Articles\\Providers\\ArticlesServiceProvider",
@@ -23,6 +23,7 @@
   "components": {
     "routes": true,
     "migrations": true,
+    "seeders": true,
     "views": true,
     "config": false,
     "resources": true
