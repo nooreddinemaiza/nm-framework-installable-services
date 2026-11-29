@@ -2,8 +2,8 @@
   "package_format": 1,
   "id": "translation",
   "name": "Translation",
-  "description": "Visitor language selection and French and Moroccan Arabic interface translations.",
-  "version": "1.0.0",
+  "description": "Extensible, namespaced translations with locale-aware language selection and formatting.",
+  "version": "1.1.0",
   "author": "nooreddinemaiza",
   "namespace": "NM\\Services\\Translation",
   "provider": "NM\\Services\\Translation\\Providers\\TranslationServiceProvider",
@@ -21,7 +21,7 @@
     "routes": true,
     "migrations": false,
     "views": true,
-    "config": false,
+    "config": true,
     "resources": true
   }
 }
