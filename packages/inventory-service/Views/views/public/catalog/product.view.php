@@ -20,7 +20,7 @@ $seoKeywordSets = [
 ];
 $seoKeywords = [];
 foreach ($seoKeywordSets as $seoTagSet) {
-    array_push($seoKeywords, ...\App\Catalog\SeoTags::parse($seoTagSet));
+    array_push($seoKeywords, ...\NM\Services\InventoryService\Catalog\SeoTags::parse($seoTagSet));
 }
 $seoKeywords = implode(', ', array_unique($seoKeywords));
 $seoDescriptionLength = function_exists('iconv_strlen')
@@ -155,7 +155,7 @@ $details = array_filter([
     'Marque' => $product['brand_name'] ?? '',
     'Fabricant' => $product['manufacturer'] ?? '',
 ], static fn($value) => $value !== null && $value !== '');
-$productTags = \App\Catalog\SeoTags::parse($product['seo_tags'] ?? '');
+$productTags = \NM\Services\InventoryService\Catalog\SeoTags::parse($product['seo_tags'] ?? '');
 
 $discountLines = [];
 foreach ($publicAppliedDiscounts as $appliedDiscount) {
@@ -413,7 +413,7 @@ $renderMedia = static function (array $item, string $fallbackAlt, bool $eager) u
                     <ul class="mt-6 flex flex-wrap gap-x-3 gap-y-3" aria-label="Tags">
                         <?php foreach ($productTags as $tag): ?>
                             <li>
-                                <a href="/tags/<?= $escape(rawurlencode(\App\Catalog\SeoTags::slug($tag))) ?>"
+                                <a href="/tags/<?= $escape(rawurlencode(\NM\Services\InventoryService\Catalog\SeoTags::slug($tag))) ?>"
                                     class="relative inline-flex min-h-9 items-center rounded-md bg-[#cfe8dc] py-1.5 pl-9 pr-4 text-sm font-bold text-[#10302c] shadow-[0_3px_0_#10302c] transition hover:-translate-y-0.5 dark:bg-[#cfe8dc] dark:shadow-[0_3px_0_#3a5f59] before:absolute before:left-3 before:top-1/2 before:h-2.5 before:w-2.5 before:-translate-y-1/2 before:rounded-full before:bg-white before:ring-2 before:ring-[#10302c] dark:before:bg-[#143632] <?= $focus ?>"><?= $escape($tag) ?></a>
                             </li>
                         <?php endforeach; ?>
