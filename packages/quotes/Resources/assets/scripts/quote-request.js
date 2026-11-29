@@ -85,6 +85,7 @@
                 remove.addEventListener('click', () => {
                     selected.splice(index, 1);
                     renderSelected();
+                    searchCatalog();
                 });
 
                 row.append(name, quantityLabel, remove);
