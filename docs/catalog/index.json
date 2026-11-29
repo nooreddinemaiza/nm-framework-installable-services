@@ -1,6 +1,6 @@
 {
-  "catalog_version": 50,
-  "updated_at": "2026-11-29T15:26:09Z",
+  "catalog_version": 51,
+  "updated_at": "2026-11-29T15:27:36Z",
   "services": [
     {
       "id": "articles",
