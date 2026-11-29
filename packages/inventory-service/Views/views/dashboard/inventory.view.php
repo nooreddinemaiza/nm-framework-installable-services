@@ -34,17 +34,17 @@ $icon = static fn(string $name, string $class = 'h-4 w-4'): string =>
     '<svg class="' . $class . '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
     . ($iconPaths[$name] ?? '') . '</svg>';
 $balances = array_map(static function (array $balance): array {
-    $balance['available_qty'] = \App\Inventory\InventoryQuantity::from((string) $balance['physical_qty'])
-        ->subtract(\App\Inventory\InventoryQuantity::from((string) $balance['reserved_qty']))->toString();
+    $balance['available_qty'] = \NM\Services\InventoryService\Inventory\InventoryQuantity::from((string) $balance['physical_qty'])
+        ->subtract(\NM\Services\InventoryService\Inventory\InventoryQuantity::from((string) $balance['reserved_qty']))->toString();
     return $balance;
 }, $balances);
 $productStocks = array_map(static function (array $stock): array {
-    $stock['available_qty'] = \App\Inventory\InventoryQuantity::from((string) $stock['physical_qty'])
-        ->subtract(\App\Inventory\InventoryQuantity::from((string) $stock['reserved_qty']))->toString();
+    $stock['available_qty'] = \NM\Services\InventoryService\Inventory\InventoryQuantity::from((string) $stock['physical_qty'])
+        ->subtract(\NM\Services\InventoryService\Inventory\InventoryQuantity::from((string) $stock['reserved_qty']))->toString();
     return $stock;
 }, $productStocks);
-$defaultMinQty = \App\Inventory\InventoryQuantity::from((string) $default_min_qty)->toString();
-$defaultMovementQuantity = \App\Inventory\InventoryQuantity::from((string) $default_movement_quantity)->toString();
+$defaultMinQty = \NM\Services\InventoryService\Inventory\InventoryQuantity::from((string) $default_min_qty)->toString();
+$defaultMovementQuantity = \NM\Services\InventoryService\Inventory\InventoryQuantity::from((string) $default_movement_quantity)->toString();
 
 $permissions = $admin_permissions ?? [];
 $hasPermission = static fn(string $permission): bool => in_array($permission, $permissions, true);
@@ -311,14 +311,14 @@ $tableEnd = static function (): void {
                                         <p class="<?= $ui['hint'] ?>">Articles en rupture</p>
                                         <p class="mt-1 text-2xl font-semibold tabular-nums text-red-600"
                                             x-text="$store.inventory.productStocks.filter(stock => Number(stock.physical_qty) - Number(stock.reserved_qty) <= 0).length">
-                                            <?= count(array_filter($productStocks, static fn(array $stock): bool => \App\Inventory\InventoryQuantity::compare($stock['available_qty'], '0') <= 0)) ?>
+                                            <?= count(array_filter($productStocks, static fn(array $stock): bool => \NM\Services\InventoryService\Inventory\InventoryQuantity::compare($stock['available_qty'], '0') <= 0)) ?>
                                         </p>
                                     </x-card>
                                     <x-card variant="flat" class="!mb-0 !rounded-2xl !p-4">
                                         <p class="<?= $ui['hint'] ?>">Articles sous le seuil d’alerte</p>
                                         <p class="mt-1 text-2xl font-semibold tabular-nums text-amber-600"
                                             x-text="$store.inventory.productStocks.filter(stock => Number(stock.physical_qty) - Number(stock.reserved_qty) > 0 && Number(stock.physical_qty) - Number(stock.reserved_qty) <= Number(stock.min_qty ?? <?= $json($defaultMinQty) ?>)).length">
-                                            <?= count(array_filter($productStocks, static fn(array $stock): bool => \App\Inventory\InventoryQuantity::compare($stock['available_qty'], '0') > 0 && \App\Inventory\InventoryQuantity::compare($stock['available_qty'], $stock['min_qty'] === null ? $defaultMinQty : (string) $stock['min_qty']) <= 0)) ?>
+                                            <?= count(array_filter($productStocks, static fn(array $stock): bool => \NM\Services\InventoryService\Inventory\InventoryQuantity::compare($stock['available_qty'], '0') > 0 && \NM\Services\InventoryService\Inventory\InventoryQuantity::compare($stock['available_qty'], $stock['min_qty'] === null ? $defaultMinQty : (string) $stock['min_qty']) <= 0)) ?>
                                         </p>
                                     </x-card>
                                 </section>
