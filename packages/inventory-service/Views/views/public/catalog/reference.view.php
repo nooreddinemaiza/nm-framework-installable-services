@@ -64,7 +64,6 @@ $kindLower = strtolower($kindLabel);
 
 @section('content')
 @cdn('scripts', '/dashboard/service-assets/inventory-service/product-modal.js')
-@cdn('scripts', '/dashboard/service-assets/inventory-service/api-client.js')
 <?php if (($quote_requests_enabled ?? false) === true): ?>
 @cdn('scripts', '/dashboard/service-assets/quotes/quote-request.js')
 <?php endif; ?>
