@@ -10,6 +10,9 @@ coordonnées client, de suivi des statuts et d’export PDF/CSV.
 - Le framework hôte fournit les utilisateurs, les paramètres, les permissions
   et les composants PDF partagés.
 
+Le seeder `Database/Seeders/PermissionsSeeder.php` déclare les permissions
+`quotes.*` et les attribue aux rôles super-administrateur et administrateur.
+
 Les demandes publiques sont disponibles sur `POST /api/quotes/submit` et la
 recherche de produits sur `GET /api/quotes/catalog-search`. Le tableau de bord
 est exposé sur `/dashboard/quotes`.
