@@ -11,6 +11,9 @@ vues, scripts et migrations actuellement fournis par l’application.
 - PHP minimal : `8.3`
 
 Le paquet fournit ses bindings, sa configuration par défaut et ses migrations.
+Son seeder `Database/Seeders/PermissionsSeeder.php` déclare les permissions
+`catalog.*` et `inventory.*` utilisées par ses contrôleurs et ses vues, puis
+les attribue aux rôles super-administrateur et administrateur.
 Il fournit également le dialogue de configuration Inventory dans les paramètres
 des services installés (`/dashboard/inventory/configuration`) et dans sa page
 d’administration.
