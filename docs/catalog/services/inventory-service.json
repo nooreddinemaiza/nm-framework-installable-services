@@ -5,7 +5,7 @@
   "description": "Catalogue produits, stocks, inventaire, réservations et réductions commerciales.",
   "author": "nooreddinemaiza",
   "repository": "https://github.com/nooreddinemaiza/nm-framework-installable-services",
-  "version": "1.0.6",
+  "version": "1.0.7",
   "framework": {
     "min_version": "3.0.1",
     "max_version": null
@@ -22,17 +22,18 @@
   "components": {
     "routes": true,
     "migrations": true,
+    "seeders": true,
     "views": true,
     "config": true,
     "resources": true
   },
   "package": {
     "type": "zip",
-    "url": "https://github.com/nooreddinemaiza/nm-framework-installable-services/releases/download/inventory-service-v1.0.6/inventory-service-1.0.6.zip",
-    "sha256": "486063b053dbc8b3da8afe3e34535efdc3139c4d13dac683ed326478cc537760",
+    "url": "https://github.com/nooreddinemaiza/nm-framework-installable-services/releases/download/inventory-service-v1.0.7/inventory-service-1.0.7.zip",
+    "sha256": "5f8a28f7f24574ba842d730f2f814e311e8c50e4c981e9a0ab9c5990d7b504ce",
     "key_id": "inventory-service-release",
-    "signature": "hxuiH3u2zABVHvTIl2jLgqLROJicnFe0Z8N1K+jcNWYctdbQ4exeyNF1QtLER3UBBFMieHUlOE/xUjWE3r6zRhYcb4BuQ0U8UBC6QjipNblMM/19k8iGtHNFVNzKueMwGI3yWMWp8aWNLsVMoSC+ev697/gGexgvNZX9b25N980QUnbEfHWgWUmgMyOELixuMqoR8K3Rx8/VfvM0lRlrMYeshG8NlYRYiHD4PmoF5LtNQ9J4AI6a8FWKThgbKUXyBcf5KyUsuYh+g7NedTY9BV4TbpQxHj9JjZiV/USJrhqU9r3aXYtcL+AZQTZL5xbAEQxL++VlmDcgHoOaNrVt+Aqnc45l0WGX+frwqS/7Q2UY5MClSqoN2w+DNBOUBjnpFVlkf5BSB/HttDbe3wsOtFfw0kUgZdK34c5yXw6Y1c/FcRnldLfThgIYBWKUYS707L5dAfixFvpkG1iMUnZ05BRr+aWIVcqNk9jFoq77DAfLQXqyySh0v0Fjm4rTKdUG"
+    "signature": "MJQULn/ZNGWCPcukoLO1on1slkbnjWSxkbAxB/WuATH1iDUbebewsH0gn6ShD7sjVBd4eaFwPICI4QNIBJG/UAtwDSZljZVHVTNbpgNM4BzrbGfHOeGMApLpzFcWoKTyR0m5HTgiSvL7GLMyL8ZQZ7r7NzwJw5x6JkiqAu4Q4d4QPv1Mlp7/sL8V4Bibxu80IXM7mAhIEC40WtoYpM9Yj0Id25BcpT3tl8bD3IDxwP4eEb1bimh66TzaOLfo0mh1YKhRhN0n3HvNqi/X9xrFxeaRsyfjJQrcnlBkHvu+5XHykKJdgH7vDmm1HBZ48umBWeUEA5ubG9o82kYyzOXj3pNRAk8dRlsKgZOh9gvpg+6U3AJ6CJq5NXNE1dXkrqlIPy+JnvHvU2VTc4NZGcXp8aAC8gFyttSjMQMXhD/UKAbiKrJjptEcfDK7b9TKGrn91YuE6PYdZ+i5W7RP3e/2oX1tQsTSqbll8RYswJ9ofgPUcyvgXGZIRky0JLOr3h7q"
   },
-  "published_at": "2026-11-29T01:18:35Z",
+  "published_at": "2026-11-29T15:27:43Z",
   "status": "stable"
 }
