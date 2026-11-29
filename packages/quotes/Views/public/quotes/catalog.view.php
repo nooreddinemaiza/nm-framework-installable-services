@@ -23,9 +23,10 @@ $typeLabel = static fn(string $type): string => $t('catalog.' . $type);
 ?>
 @title($t('catalog.title'))
 @description($t('catalog.intro'))
+@meta('csrf_token', $csrf_token ?? "")
 @section('content')
-@script('js', 'quote-storefront.js')
 @include('partials.site-nav', ['active' => 'shop'])
+@cdn('scripts', '/dashboard/service-assets/quotes/quote-storefront.js')
 <main class="min-h-screen bg-[#cfe8dc] text-[#10302c] dark:bg-[#0c1c1a] dark:text-[#cfe8dc]">
     <div class="mx-auto max-w-7xl px-4 pb-20 pt-8 sm:px-6 lg:px-8">
         <header class="relative overflow-hidden rounded-xl bg-[#10302c] px-6 py-10 text-[#cfe8dc] shadow-[0_8px_0_#0c1c1a] sm:px-10">
@@ -37,7 +38,7 @@ $typeLabel = static fn(string $type): string => $t('catalog.' . $type);
                     <p class="mt-4 max-w-2xl text-base text-[#cfe8dc]/80"><?= $escape($t('catalog.intro')) ?></p>
                 </div>
                 <a class="inline-flex min-h-11 items-center rounded-md bg-[#ff7a1a] px-5 font-bold text-[#10302c] shadow-[0_4px_0_#0c1c1a] transition hover:-translate-y-0.5"
-                   href="/quotes/cart"><?= $escape($t('catalog.cart')) ?> <span class="ml-2 rounded-full bg-[#10302c] px-2 py-0.5 text-xs text-white"><?= (int) ($quote_cart_count ?? 0) ?></span></a>
+                   href="/quotes/cart"><?= $escape($t('catalog.cart')) ?> <span data-quote-cart-count class="ml-2 rounded-full bg-[#10302c] px-2 py-0.5 text-xs text-white"><?= (int) ($quote_cart_count ?? 0) ?></span></a>
             </div>
         </header>
 
@@ -100,6 +101,9 @@ $typeLabel = static fn(string $type): string => $t('catalog.' . $type);
                             </div>
                             <h2 class="mt-4 text-2xl font-black"><?= $escape($item['name']) ?></h2>
                             <p class="mt-2 min-h-12 text-sm text-slate-600 dark:text-[#cfe8dc]/75"><?= $escape($item['short_description'] ?? '') ?></p>
+                            <a data-quote-add-trigger data-item-id="<?= (int) $item['id'] ?>"
+                               class="mt-5 inline-flex min-h-10 items-center rounded-md bg-[#ff7a1a] px-4 text-sm font-black text-[#10302c] shadow-[0_3px_0_#10302c] transition hover:-translate-y-0.5"
+                               href="/quotes/catalog/<?= rawurlencode((string) $item['slug']) ?>"><?= $escape($t('catalog.add_to_quote')) ?></a>
                             <a class="mt-5 inline-flex min-h-10 items-center rounded-md border-2 border-[#10302c] px-4 text-sm font-bold transition group-hover:bg-[#10302c] group-hover:text-white dark:border-[#cfe8dc]"
                                href="/quotes/catalog/<?= rawurlencode((string) $item['slug']) ?>"><?= $escape($t('catalog.details')) ?></a>
                         </div>
@@ -116,4 +120,33 @@ $typeLabel = static fn(string $type): string => $t('catalog.' . $type);
         <?php endif; ?>
     </div>
 </main>
+<dialog data-quote-add-dialog aria-labelledby="quote-add-title" class="m-auto max-h-[92vh] w-[min(42rem,calc(100vw-1.5rem))] overflow-hidden rounded-xl border-2 border-[#10302c] bg-[#cfe8dc] p-0 text-[#10302c] shadow-2xl backdrop:bg-[#0c1c1a]/70 dark:border-[#cfe8dc] dark:bg-[#10302c] dark:text-[#cfe8dc]">
+    <form data-quote-add-form action="/quotes/cart/add" method="post" class="flex max-h-[92vh] flex-col">
+        <input type="hidden" name="csrf_token" value="<?= $escape($csrf_token ?? '') ?>">
+        <input type="hidden" name="catalog_item_id">
+        <header class="flex items-start justify-between gap-4 border-b border-[#10302c]/20 px-5 py-4 dark:border-[#cfe8dc]/20">
+            <div>
+                <p class="text-xs font-black uppercase tracking-[0.18em] text-orange-700 dark:text-orange-300"><?= $escape($t('modal.eyebrow')) ?></p>
+                <h2 id="quote-add-title" data-quote-add-title class="mt-1 text-2xl font-black"><?= $escape($t('modal.title')) ?></h2>
+                <p data-quote-add-description class="mt-1 text-sm text-slate-600 dark:text-[#cfe8dc]/70"></p>
+            </div>
+            <button type="button" data-quote-add-close aria-label="<?= $escape($t('modal.close')) ?>" class="grid size-10 shrink-0 place-items-center rounded-full border border-[#10302c]/30 text-xl font-bold hover:bg-white/60 dark:border-[#cfe8dc]/30 dark:hover:bg-white/10">&times;</button>
+        </header>
+        <div class="space-y-5 overflow-y-auto px-5 py-5">
+            <div data-quote-add-options class="space-y-4"></div>
+            <label class="grid max-w-40 gap-1 text-sm font-bold">
+                <span><?= $escape($t('detail.quantity')) ?></span>
+                <input class="min-h-11 rounded-md border-2 border-[#10302c]/30 bg-white px-3 text-[#10302c]" type="number" name="quantity" min="0.000001" step="0.000001" value="1" required>
+            </label>
+            <p data-quote-add-status class="min-h-5 text-sm font-bold" role="status" aria-live="polite"></p>
+            <div data-quote-add-success hidden class="flex flex-wrap gap-3">
+                <button type="button" data-quote-add-continue class="min-h-11 rounded-md border-2 border-current px-4 font-bold"><?= $escape($t('modal.continue')) ?></button>
+                <a href="/quotes/cart" class="inline-flex min-h-11 items-center rounded-md bg-[#10302c] px-4 font-bold text-white dark:bg-[#ff7a1a] dark:text-[#10302c]"><?= $escape($t('catalog.cart')) ?></a>
+            </div>
+        </div>
+        <footer class="flex justify-end border-t border-[#10302c]/20 px-5 py-4 dark:border-[#cfe8dc]/20">
+            <button data-quote-add-submit type="submit" class="min-h-11 rounded-md bg-[#ff7a1a] px-5 font-black text-[#10302c] shadow-[0_3px_0_#10302c] disabled:opacity-50"><?= $escape($t('modal.add')) ?></button>
+        </footer>
+    </form>
+</dialog>
 @endsection
