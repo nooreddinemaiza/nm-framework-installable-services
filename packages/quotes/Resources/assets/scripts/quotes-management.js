@@ -17,35 +17,39 @@
         const detailPanel = root.querySelector('[data-quote-detail-panel]');
         const editForm = root.querySelector('[data-quote-edit-form]');
         const emailForm = root.querySelector('[data-quote-email-form]');
+        const responseForm = root.querySelector('[data-quote-response-form]');
         const canUpdate = root.dataset.canUpdate === '1';
         const canManageItems = root.dataset.canManageItems === '1';
         const canManageStatus = root.dataset.canManageStatus === '1';
         const canManageInternalNotes = root.dataset.canManageInternalNotes === '1';
+        const canManageResponses = root.dataset.canManageResponses === '1';
+        const canSendEmail = root.dataset.canSendEmail === '1';
+        const pdfEnabled = root.dataset.pdfEnabled === '1';
         let page = 1;
         let pages = 1;
         let currentQuote = null;
         let currentItems = [];
+        let currentResponses = [];
+        let currentAttachments = [];
         let searchTimer = 0;
 
         const statusLabels = {
-            pending: 'En attente',
-            processing: 'En préparation',
+            new: 'Nouvelle',
+            in_progress: 'En préparation',
             sent: 'Envoyé',
             accepted: 'Accepté',
             rejected: 'Refusé',
-            expired: 'Expiré',
+            archived: 'Archivé',
             converted: 'Converti',
-            cancelled: 'Annulé',
         };
         const statusStyles = {
-            pending: 'bg-amber-100 text-amber-900',
-            processing: 'bg-sky-100 text-sky-900',
+            new: 'bg-amber-100 text-amber-900',
+            in_progress: 'bg-sky-100 text-sky-900',
             sent: 'bg-indigo-100 text-indigo-900',
             accepted: 'bg-emerald-100 text-emerald-900',
             rejected: 'bg-red-100 text-red-900',
-            expired: 'bg-slate-200 text-slate-800',
+            archived: 'bg-slate-200 text-slate-800',
             converted: 'bg-teal-100 text-teal-900',
-            cancelled: 'bg-slate-200 text-slate-800',
         };
 
         const formatDate = (value) => {
@@ -224,6 +228,161 @@
             }
         };
 
+        const renderAttachments = (attachments) => {
+            const target = dialog?.querySelector('[data-quote-attachments]');
+            if (!target) return;
+            target.replaceChildren();
+            attachments.forEach((attachment) => {
+                const item = document.createElement('li');
+                const link = document.createElement('a');
+                link.href = '/dashboard/quotes/attachments/' + encodeURIComponent(attachment.id);
+                link.className = 'inline-flex max-w-full items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold hover:border-[#10302c] dark:border-slate-700';
+                link.textContent = `${attachment.original_name || 'Pièce jointe'} · ${formatBytes(attachment.file_size)}`;
+                item.append(link);
+                target.append(item);
+            });
+            if (attachments.length === 0) {
+                const item = document.createElement('li');
+                item.className = 'text-sm text-slate-500';
+                item.textContent = 'Aucune pièce jointe.';
+                target.append(item);
+            }
+        };
+
+        const renderResponses = (responses) => {
+            const target = dialog?.querySelector('[data-quote-responses]');
+            if (!target) return;
+            target.replaceChildren();
+            responses.forEach((response) => {
+                const item = document.createElement('li');
+                item.className = 'flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 px-3 py-2 dark:border-slate-800';
+                const summary = document.createElement('div');
+                const title = document.createElement('p');
+                title.className = 'font-semibold';
+                title.textContent = `Version ${response.version} · ${response.status === 'draft' ? 'Brouillon' : response.status === 'accepted' ? 'Acceptée' : 'Envoyée'}`;
+                const total = document.createElement('p');
+                total.className = 'mt-0.5 text-sm text-slate-500';
+                total.textContent = `${formatMoney(response.total, response.currency)}${response.sent_at ? ' · ' + formatDate(response.sent_at) : ''}`;
+                summary.append(title, total);
+                const actions = document.createElement('div');
+                actions.className = 'flex gap-2';
+                if (pdfEnabled) {
+                    const pdf = document.createElement('a');
+                    pdf.href = '/dashboard/quotes/response-pdf?' + new URLSearchParams({
+                        quote_id: String(currentQuote.id),
+                        response_id: String(response.id),
+                    });
+                    pdf.target = '_blank';
+                    pdf.rel = 'noopener';
+                    pdf.className = 'rounded-md border border-slate-300 px-3 py-1.5 text-xs font-bold dark:border-slate-700';
+                    pdf.textContent = 'PDF';
+                    actions.append(pdf);
+                }
+                if (canManageResponses && response.status === 'draft') {
+                    const edit = document.createElement('button');
+                    edit.type = 'button';
+                    edit.className = 'rounded-md border border-orange-500 px-3 py-1.5 text-xs font-bold text-orange-800 dark:text-orange-300';
+                    edit.textContent = 'Modifier le brouillon';
+                    edit.addEventListener('click', () => openResponse(response));
+                    actions.append(edit);
+                }
+                item.append(summary, actions);
+                target.append(item);
+            });
+            if (responses.length === 0) {
+                const item = document.createElement('li');
+                item.className = 'text-sm text-slate-500';
+                item.textContent = 'Aucune proposition chiffrée enregistrée.';
+                target.append(item);
+            }
+        };
+
+        const formatBytes = (bytes) => {
+            const size = Number(bytes);
+            if (!Number.isFinite(size) || size < 0) return '';
+            return size < 1024 * 1024
+                ? `${Math.max(1, Math.round(size / 1024))} Ko`
+                : `${(size / (1024 * 1024)).toFixed(1)} Mo`;
+        };
+
+        const renderResponseLines = (response = null) => {
+            const target = responseForm?.querySelector('[data-quote-response-lines]');
+            if (!target) return;
+            target.replaceChildren();
+            const savedLines = new Map((response?.lines || []).map((line) => [Number(line.request_line_id), line]));
+            currentItems.forEach((requestLine) => {
+                const saved = savedLines.get(Number(requestLine.id));
+                const card = document.createElement('fieldset');
+                card.className = 'rounded-xl border border-slate-200 p-3 dark:border-slate-800';
+                const legend = document.createElement('legend');
+                legend.className = 'px-1 text-sm font-bold';
+                legend.textContent = requestLine.item_name || 'Article';
+                card.append(legend);
+                const grid = document.createElement('div');
+                grid.className = 'grid gap-3 sm:grid-cols-2 lg:grid-cols-4';
+                [
+                    ['quantity', 'Quantité', saved?.quantity ?? requestLine.quantity, '0.000001'],
+                    ['unit_price', 'Prix unitaire', saved?.unit_price ?? '0.00', '0.01'],
+                    ['discount_value', 'Remise', saved?.discount_value ?? '0.00', '0.01'],
+                    ['tax_rate', 'Taxe (%)', saved?.tax_rate ?? '0.00', '0.01'],
+                ].forEach(([field, label, value, step]) => {
+                    const wrapper = document.createElement('label');
+                    wrapper.className = 'grid gap-1 text-xs font-semibold';
+                    const caption = document.createElement('span');
+                    caption.textContent = label;
+                    const input = document.createElement('input');
+                    input.type = 'number';
+                    input.min = field === 'quantity' ? '0.000001' : '0';
+                    input.step = step;
+                    input.required = true;
+                    input.value = String(value ?? '');
+                    input.dataset.responseField = field;
+                    input.dataset.requestLineId = String(requestLine.id);
+                    input.className = 'rounded-lg border border-slate-300 bg-white px-2 py-2 font-normal dark:border-slate-700 dark:bg-slate-950';
+                    wrapper.append(caption, input);
+                    grid.append(wrapper);
+                });
+                const discountWrapper = document.createElement('label');
+                discountWrapper.className = 'grid gap-1 text-xs font-semibold';
+                const discountLabel = document.createElement('span');
+                discountLabel.textContent = 'Type de remise';
+                const discountType = document.createElement('select');
+                discountType.dataset.responseField = 'discount_type';
+                discountType.dataset.requestLineId = String(requestLine.id);
+                discountType.className = 'rounded-lg border border-slate-300 bg-white px-2 py-2 text-sm font-normal dark:border-slate-700 dark:bg-slate-950';
+                [['none', 'Aucune'], ['fixed', 'Montant'], ['percent', 'Pourcentage']].forEach(([value, label]) => {
+                    const option = document.createElement('option');
+                    option.value = value;
+                    option.textContent = label;
+                    discountType.append(option);
+                });
+                discountType.value = saved?.discount_type || 'none';
+                discountWrapper.append(discountLabel, discountType);
+                grid.append(discountWrapper);
+                card.append(grid);
+                target.append(card);
+            });
+        };
+
+        const openResponse = (response = null) => {
+            if (!responseForm || !canManageResponses) return;
+            responseForm.reset();
+            responseForm.elements.namedItem('response_id').value = response?.id ? String(response.id) : '';
+            responseForm.elements.namedItem('currency').value = response?.currency || currentQuote?.currency || 'MAD';
+            responseForm.elements.namedItem('valid_until').value = dateInputValue(response?.valid_until);
+            responseForm.elements.namedItem('terms').value = response?.terms || '';
+            const sendButton = responseForm.querySelector('[data-quote-send-response]');
+            if (sendButton) {
+                sendButton.hidden = !canSendEmail || !response?.id;
+                sendButton.disabled = !canSendEmail || !response?.id;
+            }
+            renderResponseLines(response);
+            if (detailPanel) detailPanel.hidden = true;
+            if (editForm) editForm.hidden = true;
+            if (emailForm) emailForm.hidden = true;
+            responseForm.hidden = false;
+        };
+
         const dateInputValue = (value) => {
             if (!value) return '';
             const datePart = String(value).match(/^\d{4}-\d{2}-\d{2}/);
@@ -303,9 +462,11 @@
             });
         };
 
-        const showDetail = (quote, items, history) => {
+        const showDetail = (quote, items, history, attachments = [], responses = []) => {
             currentQuote = quote;
             currentItems = items;
+            currentAttachments = attachments;
+            currentResponses = responses;
             setDetailText('[data-quote-title]', quote.reference || 'Devis');
             setDetailText('[data-quote-customer]', quote.customer_name);
             setDetailText('[data-quote-email]', quote.customer_email);
@@ -314,6 +475,10 @@
             setDetailText('[data-quote-address]', quote.customer_address);
             setDetailText('[data-quote-created]', formatDate(quote.created_at));
             setDetailText('[data-quote-expires]', formatDate(quote.expires_at));
+            setDetailText('[data-quote-desired-date]', formatDate(quote.desired_date));
+            setDetailText('[data-quote-budget]', quote.customer_budget
+                ? formatMoney(quote.customer_budget, quote.currency)
+                : '—');
             setDetailText('[data-quote-total]', formatMoney(quote.total, quote.currency));
             setDetailText('[data-quote-customer-note]', quote.customer_note);
             if (canManageInternalNotes) {
@@ -323,7 +488,7 @@
                 if (internalPanel) internalPanel.hidden = true;
             }
             const statusControl = dialog?.querySelector('[data-quote-status]');
-            if (statusControl) statusControl.value = quote.status || 'pending';
+            if (statusControl) statusControl.value = quote.status || 'new';
             setDetailText('[data-quote-status-label]', statusLabels[quote.status] || quote.status);
             setMessage(dialog?.querySelector('[data-quote-status-feedback]'), '');
             const applyStatus = dialog?.querySelector('[data-quote-save-status]');
@@ -331,6 +496,8 @@
             if (statusControl) statusControl.disabled = !canManageStatus;
             renderQuoteLines(items);
             renderHistory(history);
+            renderAttachments(attachments);
+            renderResponses(responses);
 
             dialog?.querySelectorAll('[data-quote-edit-field]').forEach((field) => {
                 const key = field.dataset.quoteEditField;
@@ -347,6 +514,7 @@
             if (detailPanel) detailPanel.hidden = false;
             if (editForm) editForm.hidden = true;
             if (emailForm) emailForm.hidden = true;
+            if (responseForm) responseForm.hidden = true;
             if (dialog && !dialog.open) dialog.showModal();
         };
 
@@ -358,7 +526,13 @@
                 });
                 const payload = await response.json();
                 if (!response.ok || !payload.success) throw new Error(payload.error || 'Impossible de charger le devis.');
-                showDetail(payload.data.quote, payload.data.items || [], payload.data.history || []);
+                showDetail(
+                    payload.data.quote,
+                    payload.data.items || [],
+                    payload.data.history || [],
+                    payload.data.attachments || [],
+                    payload.data.responses || [],
+                );
             } catch (error) {
                 if (errorBox) {
                     errorBox.textContent = error?.message || 'Impossible de charger le devis.';
@@ -394,6 +568,13 @@
             if (detailPanel) detailPanel.hidden = false;
             if (emailForm) emailForm.hidden = true;
         });
+        dialog?.querySelectorAll('[data-quote-response-toggle]').forEach((button) => {
+            button.addEventListener('click', () => openResponse());
+        });
+        dialog?.querySelector('[data-quote-cancel-response]')?.addEventListener('click', () => {
+            if (detailPanel) detailPanel.hidden = false;
+            if (responseForm) responseForm.hidden = true;
+        });
 
         editForm?.addEventListener('submit', async (event) => {
             event.preventDefault();
@@ -410,6 +591,7 @@
                     payload.items = currentItems.map((item) => {
                         const line = {
                             item_id: item.item_id,
+                            catalog_item_id: item.catalog_item_id,
                             item_name: item.item_name,
                             item_reference: item.item_reference,
                             quantity: item.quantity,
@@ -465,6 +647,76 @@
                     id: currentQuote.id,
                     status: control.value,
                 });
+
+                responseForm?.addEventListener('submit', async (event) => {
+                    event.preventDefault();
+                    if (!currentQuote || !canManageResponses) return;
+                    if (!responseForm.reportValidity()) return;
+                    const button = responseForm.querySelector('button[type="submit"]');
+                    button.disabled = true;
+                    setMessage(responseForm.querySelector('[data-quote-response-feedback]'), 'Enregistrement du brouillon…');
+                    try {
+                        const formData = new FormData(responseForm);
+                        const lines = currentItems.map((requestLine) => {
+                            const values = {};
+                            responseForm.querySelectorAll('[data-request-line-id]').forEach((field) => {
+                                if (field.dataset.requestLineId === String(requestLine.id)) {
+                                    values[field.dataset.responseField] = field.value;
+                                }
+                            });
+                            return { request_line_id: requestLine.id, ...values };
+                        });
+                        const result = await apiPost('/dashboard/quotes/responses/save', {
+                            quote_id: currentQuote.id,
+                            response_id: formData.get('response_id') || null,
+                            currency: formData.get('currency'),
+                            valid_until: formData.get('valid_until'),
+                            terms: formData.get('terms'),
+                            lines,
+                        });
+                        if (!result.success || !result.data?.id) {
+                            throw new Error(result.error || 'Impossible d’enregistrer le brouillon.');
+                        }
+                        responseForm.elements.namedItem('response_id').value = String(result.data.id);
+                        const sendButton = responseForm.querySelector('[data-quote-send-response]');
+                        if (sendButton) {
+                            sendButton.hidden = !canSendEmail;
+                            sendButton.disabled = !canSendEmail;
+                        }
+                        setMessage(responseForm.querySelector('[data-quote-response-feedback]'), 'Brouillon enregistré. Vous pouvez encore le modifier ou l’envoyer.');
+                        await loadList();
+                    } catch (error) {
+                        setMessage(responseForm.querySelector('[data-quote-response-feedback]'), error?.message || 'Impossible d’enregistrer le brouillon.', true);
+                    } finally {
+                        button.disabled = false;
+                    }
+                });
+
+                responseForm?.querySelector('[data-quote-send-response]')?.addEventListener('click', async () => {
+                    if (!currentQuote || !canManageResponses || !canSendEmail) return;
+                    const responseId = responseForm.elements.namedItem('response_id').value;
+                    if (!responseId) {
+                        setMessage(responseForm.querySelector('[data-quote-response-feedback]'), 'Enregistrez d’abord le brouillon.', true);
+                        return;
+                    }
+                    const button = responseForm.querySelector('[data-quote-send-response]');
+                    button.disabled = true;
+                    setMessage(responseForm.querySelector('[data-quote-response-feedback]'), 'Envoi en cours…');
+                    try {
+                        const result = await apiPost('/dashboard/quotes/responses/send', {
+                            quote_id: currentQuote.id,
+                            response_id: responseId,
+                        });
+                        if (!result.success) throw new Error(result.error || 'La proposition n’a pas pu être envoyée.');
+                        await loadDetail(currentQuote.id);
+                        await loadList();
+                        setMessage(feedback, result.message || 'Proposition envoyée.');
+                    } catch (error) {
+                        setMessage(responseForm.querySelector('[data-quote-response-feedback]'), error?.message || 'La proposition n’a pas pu être envoyée.', true);
+                    } finally {
+                        button.disabled = false;
+                    }
+                });
                 if (!result.success) throw new Error(result.error || 'Impossible de modifier le statut.');
                 await loadDetail(currentQuote.id);
                 await loadList();
@@ -506,10 +758,11 @@
                     button.append(label, price);
                     button.addEventListener('click', () => {
                         currentItems.push({
-                            item_id: product.id,
+                            catalog_item_id: product.id,
+                            item_id: product.source_product_id || null,
                             item_name: product.name,
                             item_reference: product.reference || '',
-                            item_type: product.type || 'product',
+                            item_type: product.item_type || 'product',
                             quantity: 1,
                             unit_price: product.unit_price,
                             discount_type: 'none',
