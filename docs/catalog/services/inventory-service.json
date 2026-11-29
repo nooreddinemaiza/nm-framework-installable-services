@@ -5,7 +5,7 @@
   "description": "Catalogue produits, stocks, inventaire, réservations et réductions commerciales.",
   "author": "nooreddinemaiza",
   "repository": "https://github.com/nooreddinemaiza/nm-framework-installable-services",
-  "version": "1.0.9",
+  "version": "1.0.10",
   "framework": {
     "min_version": "3.0.1",
     "max_version": null
@@ -29,11 +29,11 @@
   },
   "package": {
     "type": "zip",
-    "url": "https://github.com/nooreddinemaiza/nm-framework-installable-services/releases/download/inventory-service-v1.0.9/inventory-service-1.0.9.zip",
-    "sha256": "816618e37c0c158a514ec9ff39b1fbf8b17c80c1ec3eff8f6174a11fbbdf4691",
+    "url": "https://github.com/nooreddinemaiza/nm-framework-installable-services/releases/download/inventory-service-v1.0.10/inventory-service-1.0.10.zip",
+    "sha256": "795e9fa91991cb6f1bdb8eb083e49885292d7faf80ba8b5ed96d98dc1d16fee2",
     "key_id": "hello-release-2026",
-    "signature": "WHueASi6kIxnrAl8YPe+0qkCjO+xwVoP+S2NDyVjZc4VCIibynQS+D641K2rWi/N09YP5ulIPeS8wiB9nk0iOV5fP1JYdQjnAHphi5hqaJ0L4hfvNUUSwgTPd/gO62LOZ3uFuXJr8Gk9DTXUd/wY0iQxid2FOvqMlNEddyDHO0bc5jZO0F5g254v2btlLoeeZ8qJEk6u/qzvzQ5BlU1eCMt2chG+vtqBLMDK7ZB4LAV0hGSatRJE+jCo6CfDisd39Yl+PS1AyRIBzJRtr0o2iHwSOZ9SXs72cIOUY1JL0+DEKCBZFhp58d4qNCdwGMaibh9k91aFF3vENb7sXtfsSpqHf2x9MAHLzU9771tl1Y9mJcfBxALU5SptNs/bJG+qrZQP0wBG14kilHKerSdq0S9A8G6GhD0lYCSUo5L1AnHAzIxOiqN8Yxb3S6dL71chGUNdCH139Ga4g6+1HB/vWMpxeVZOer7XrnM6pc/Iq1pZj5hz9FKnDbEB05R/SwD8"
+    "signature": "OxKghze1B+F3ZSuor0c49ONaCvRTf9JrOZBaDsQe8fApXzRJ/FtuI61YoiOo8MUPQ/ujf3nIn0SqWr+q3oE4qPLsLaD0OjsgeUE02MemYyZvoiwVM28GO51OCozJeIl976emhryKHar3qnpVKyFRf/rOM7/Xp2m/pn8z+ogjkrX9uIESvT9NESY2di3H9z8FIDIzRRlksGEHvI/VEFghtkoMnpAv+G6KoaE6+u2XKxYCeIxtRVy37hAg+bCInAPwpnEPbbEFeyMdDWPfxGnfFSP8GB4+fAGGZOfSz/YfbTlCzW80KfKoj9kvz4VSpWyx5yiRg5ZXqLAzEHmv27EE3wZeqCKdxYoHAoirhn+fcVaxbsj9RB/zJP2T8RxKbxB3szvgVyC85/ehMBxOylXTFXwpLdYi2Ksp+ZGAYV1g61wMeitqvZzvNU1KTeUnASXjnHaUIexp2aQ70KHZAq1vioeNlRSJa6tWcpw2zBZ/9OUCY8+KH/fyaXKEoyFfsY/j"
   },
-  "published_at": "2026-11-29T22:06:21Z",
+  "published_at": "2026-11-29T22:58:50Z",
   "status": "stable"
 }
