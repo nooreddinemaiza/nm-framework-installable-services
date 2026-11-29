@@ -124,6 +124,22 @@ final class QuoteAttachmentService
             ->get();
     }
 
+    /** @param list<QuoteRequestAttachment> $attachments */
+    public function deleteStoredFiles(array $attachments): void
+    {
+        foreach ($attachments as $attachment) {
+            $path = $this->absolutePath($attachment);
+            $relative = (string) $attachment->getAttribute('storage_path');
+            if ($this->files->exists('quotes-private-files', $relative)
+                && !$this->files->delete('quotes-private-files', $relative)) {
+                throw new RuntimeException('Impossible de supprimer une pièce jointe du devis.');
+            }
+            if (is_file($path)) {
+                throw new RuntimeException('Une pièce jointe du devis est toujours présente après sa suppression.');
+            }
+        }
+    }
+
     public function find(int $id): ?QuoteRequestAttachment
     {
         return QuoteRequestAttachment::find($id);
