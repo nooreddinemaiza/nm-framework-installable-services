@@ -3,6 +3,12 @@
 Gestion des caisses, sessions, mouvements, encaissements et remboursements via
 `sales-service`.
 
+## Identité du paquet
+
+- Identifiant : `cash-register`
+- Namespace : `NM\Services\CashRegister`
+- Version : `1.0.2`
+
 ## Dépendances
 
 - `sales-service` fournit les commandes et les opérations financières que le
