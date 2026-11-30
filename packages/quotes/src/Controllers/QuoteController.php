@@ -124,7 +124,12 @@ final class QuoteController extends Controller
                 $this->attachments->storeForQuote((int) $created->getAttribute('id'), $uploads);
                 return [$created, $this->customerAccess->issue($created)];
             });
-            $this->session->set('quotes.last_reference', (string) $quote->getAttribute('reference'));
+            $reference = (string) $quote->getAttribute('reference');
+            $this->session->set('quotes.last_reference', $reference);
+            $this->session->set('quotes.last_customer_access', [
+                'reference' => $reference,
+                'token' => $customerToken,
+            ]);
             $this->session->delete('quotes.cart');
             $notifications = $this->sendNewQuoteNotifications($quote, $customerToken);
             return $this->jsonResponse([
