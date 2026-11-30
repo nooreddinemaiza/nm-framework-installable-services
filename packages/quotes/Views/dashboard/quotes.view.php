@@ -88,7 +88,7 @@ $escape = static fn(mixed $value): string => htmlspecialchars((string) $value, E
                         <th class="px-4 py-3">Reçue le</th>
                         <th class="px-4 py-3">Statut</th>
                         <th class="px-4 py-3 text-right">Total</th>
-                        <th class="px-4 py-3 text-right">Détail</th>
+                        <th class="px-4 py-3 text-right">Actions</th>
                     </tr>
                 </thead>
                 <tbody data-quotes-rows class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
