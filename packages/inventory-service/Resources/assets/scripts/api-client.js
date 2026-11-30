@@ -589,6 +589,10 @@
   /* ------------------------------------------------------------------ */
   /* Exposition globale (non écrasable)                                  */
   /* ------------------------------------------------------------------ */
-  Object.defineProperty(window, 'ApiError', { value: ApiError, writable: false, configurable: false });
-  Object.defineProperty(window, 'api', { value: createClient(), writable: false, configurable: false });
+  if (!Object.prototype.hasOwnProperty.call(window, 'ApiError')) {
+    Object.defineProperty(window, 'ApiError', { value: ApiError, writable: false, configurable: false });
+  }
+  if (!Object.prototype.hasOwnProperty.call(window, 'api')) {
+    Object.defineProperty(window, 'api', { value: createClient(), writable: false, configurable: false });
+  }
 })();
