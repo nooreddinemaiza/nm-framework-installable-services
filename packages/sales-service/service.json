@@ -3,7 +3,7 @@
   "id": "sales-service",
   "name": "Gestion des ventes",
   "description": "Service ventes: applications clientes, cles d'acces, connecteurs, paniers, commandes, paiements et interface boutique.",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "author": "nooreddinemaiza",
   "namespace": "NM\\Services\\SalesService",
   "provider": "NM\\Services\\SalesService\\Providers\\SalesServiceServiceProvider",
