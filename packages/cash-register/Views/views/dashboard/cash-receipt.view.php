@@ -1,11 +1,11 @@
 <?php
 $escape = static fn(mixed $value): string => htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 $receipt = $cash_receipt;
-$amount = \App\Cash\CashRegisterService::formatAmount((int) $receipt['amount_minor']);
+$amount = \NM\Services\CashRegister\Cash\CashRegisterService::formatAmount((int) $receipt['amount_minor']);
 $cashReceived = $receipt['cash_received_minor'] === null
     ? null
-    : \App\Cash\CashRegisterService::formatAmount((int) $receipt['cash_received_minor']);
-$change = \App\Cash\CashRegisterService::formatAmount((int) $receipt['change_minor']);
+    : \NM\Services\CashRegister\Cash\CashRegisterService::formatAmount((int) $receipt['cash_received_minor']);
+$change = \NM\Services\CashRegister\Cash\CashRegisterService::formatAmount((int) $receipt['change_minor']);
 $createdAt = (new DateTimeImmutable((string) $receipt['created_at'], new DateTimeZone('UTC')))
     ->setTimezone(new DateTimeZone((string) $cash_timezone))
     ->format('d/m/Y H:i:s');
