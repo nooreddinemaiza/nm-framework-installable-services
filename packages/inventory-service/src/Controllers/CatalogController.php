@@ -610,6 +610,7 @@ final class CatalogController extends Controller
         return $publicViews->render('public.catalog.product', [
             'title' => (string) $product['name'],
             'product' => $product,
+            'cart_enabled' => (bool) NavbarFactory::publicNavbar()['cart_enabled'],
             'quote_requests_enabled' => $this->quoteRequestsEnabled(),
             'discount_result' => $discountResult,
             'product_media' => $this->catalogMedia->forProduct((int) $product['id']),
@@ -823,8 +824,10 @@ final class CatalogController extends Controller
      */
     private function preparePublicProducts(array $products): array
     {
+        $cartEnabled = (bool) NavbarFactory::publicNavbar()['cart_enabled'];
         foreach ($products as &$product) {
             $product['media'] = $this->catalogMedia->forProduct((int) $product['id']);
+            $product['cart_enabled'] = $cartEnabled;
             $product['discount_result'] = isset($product['variant_id']) && $product['price'] !== null
                 ? $this->discounts->calculateForVariant((int) $product['variant_id'])->toArray()
                 : null;
