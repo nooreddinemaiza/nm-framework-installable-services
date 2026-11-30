@@ -1,10 +1,33 @@
 <?php
 $publicNav = \App\Helpers\NavbarFactory::publicNavbar($active ?? '', $elements ?? true);
+$stripDecorativeIcons = static function (array $items) use (&$stripDecorativeIcons): array {
+    foreach ($items as &$item) {
+        unset($item['icon']);
+        if (is_array($item['children'] ?? null)) {
+            $item['children'] = $stripDecorativeIcons($item['children']);
+        }
+    }
+    unset($item);
+
+    return $items;
+};
+$publicNav['items'] = $stripDecorativeIcons(
+    \Core\View\Component\NavTree::toArrays($publicNav['items'])
+);
+$publicNav['size'] = 'sm';
 ?>
 @cdn('scripts', '/dashboard/service-assets/inventory-service/api-client.js')
 @if($publicNav['cart_enabled'])
 @cdn('scripts', '/dashboard/service-assets/inventory-service/sales-cart.js')
 @endif
+
+<style>
+    @media (min-width: 68rem) {
+        #public-primary-nav [data-nav-orientation="horizontal"] {
+            flex-wrap: nowrap;
+        }
+    }
+</style>
 
 <header
     class="sticky top-0 z-50 border-b-2 border-[#10302c]/25 bg-[#cfe8dc]/95 shadow-[0_3px_0_#10302c] backdrop-blur [font-family:Anybody,ui-sans-serif,system-ui,sans-serif] dark:border-[#cfe8dc]/25 dark:bg-[#0c1c1a]/95 dark:shadow-[0_3px_0_#3a5f59]">
@@ -54,8 +77,9 @@ $publicNav = \App\Helpers\NavbarFactory::publicNavbar($active ?? '', $elements ?
             <x-slot:end>
                 @if($publicNav['cart_enabled'])
                 <a href="/suivi-commande"
-                    class="inline-flex min-h-9 items-center rounded-full px-3 text-sm font-bold text-[#10302c] underline underline-offset-4 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff7a1a] dark:text-[#cfe8dc]">
-                    Suivi de commande
+                    aria-label="Suivi de commande" title="Suivi de commande"
+                    class="inline-flex min-h-9 items-center rounded-full px-2 text-sm font-bold text-[#10302c] underline underline-offset-4 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff7a1a] dark:text-[#cfe8dc]">
+                    Suivi
                 </a>
                 <button type="button" data-cart-open aria-haspopup="dialog" aria-controls="sales-cart-panel"
                     aria-label="Ouvrir le panier"
