@@ -31,7 +31,7 @@ $publicNav['size'] = 'sm';
 
 <header
     class="sticky top-0 z-50 border-b-2 border-[#10302c]/25 bg-[#cfe8dc]/95 shadow-[0_3px_0_#10302c] backdrop-blur [font-family:Anybody,ui-sans-serif,system-ui,sans-serif] dark:border-[#cfe8dc]/25 dark:bg-[#0c1c1a]/95 dark:shadow-[0_3px_0_#3a5f59]">
-    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div>
         <x-nav :items="$publicNav['items']" :active="$publicNav['active']" :orientation="$publicNav['orientation']"
             :variant="$publicNav['variant']" :size="$publicNav['size']" :collapsible="$publicNav['collapsible']"
             :id="$publicNav['attributes']['id']" :label="$publicNav['label']" :classes="$publicNav['classes']"
