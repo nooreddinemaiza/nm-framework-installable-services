@@ -6,7 +6,7 @@ tableau de bord, statistiques, exports et confirmation de commande.
 
 - Identifiant : `sales-service`
 - Namespace : `NM\Services\SalesService`
-- Version initiale : `1.0.0`
+- Version : `1.0.2`
 - PHP minimal : `8.3`
 - Dépendance obligatoire : `inventory-service` (catalogue, prix, stock et finalisation)
 
@@ -15,12 +15,15 @@ services, les contrôleurs, les routes, les vues et les scripts utilisés par
 l’application. Il attend aussi le socle hôte partagé pour l’authentification,
 les utilisateurs, les permissions, la navigation et le courrier (`App\Models\User`,
 `App\Helpers\NavbarFactory`, `App\Services\Mail`).
+La boutique publique fournit le panier, le checkout et le suivi client sur
+`/suivi-commande`; la navigation du catalogue affiche ce lien lorsque la
+boutique est configurée et que le service Sales est actif.
 Le seeder `Database/Seeders/PermissionsSeeder.php` déclare les permissions
 `sales.orders.*` et les attribue aux rôles super-administrateur et administrateur.
 
-Le runtime historique et son catalogue de services ne sont pas modifiés dans
-cette étape. Les migrations sont incluses dans l’archive du paquet et seront
-appliquées par le gestionnaire de services indépendants après activation.
+Le service dépend d’`inventory-service` pour le catalogue, les prix, les
+réductions et le stock. Ses migrations sont incluses dans l’archive du paquet
+et sont appliquées par le gestionnaire de services indépendants.
 
 Vérifier la structure :
 
