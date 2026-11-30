@@ -130,10 +130,22 @@ final class QuotePublicController extends Controller
         if (!$quote instanceof QuoteRecord) {
             throw new NotFoundHttpException();
         }
-        return $this->render('public.quotes.confirmation', [
+        $lastAccess = $this->session->get('quotes.last_customer_access');
+        $token = is_array($lastAccess) && ($lastAccess['reference'] ?? null) === $reference
+            ? ($lastAccess['token'] ?? null)
+            : null;
+        $verificationUrl = $this->customerAccess->allows($quote, $token)
+            ? $this->customerAccess->path($reference, $token)
+            : null;
+        $response = $this->render('public.quotes.confirmation', [
             'quote_reference' => $reference,
             'quote_customer_name' => (string) $quote->getAttribute('customer_name'),
+            'quote_verification_url' => $verificationUrl,
         ]);
+        $response->withHeader('Cache-Control', 'no-store, private');
+        $response->withHeader('Referrer-Policy', 'no-referrer');
+        $response->withHeader('X-Robots-Tag', 'noindex, nofollow');
+        return $response;
     }
 
     public function verification(Request $request, string $reference): Response
