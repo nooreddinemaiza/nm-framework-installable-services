@@ -7,7 +7,7 @@ vues, scripts et migrations actuellement fournis par l’application.
 
 - Identifiant de paquet : `inventory-service`
 - Namespace : `NM\Services\InventoryService`
-- Version : `1.0.12`
+- Version : `1.0.13`
 - PHP minimal : `8.3`
 
 Le paquet fournit ses bindings, sa configuration par défaut et ses migrations.
