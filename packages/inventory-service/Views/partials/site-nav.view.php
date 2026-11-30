@@ -33,6 +33,8 @@ $publicNav = \App\Helpers\NavbarFactory::publicNavbar($active ?? '', $elements ?
                     </button>
                     @endif
                     @if($publicNav['cart_enabled'])
+                    <a href="/suivi-commande" aria-label="Suivi de commande"
+                        class="inline-flex min-h-9 shrink-0 items-center rounded-full px-2 text-xs font-bold text-[#10302c] underline underline-offset-4 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff7a1a] dark:text-[#cfe8dc] md:hidden">Suivi</a>
                     <button type="button" data-cart-open aria-label="Ouvrir le panier" aria-haspopup="dialog"
                         aria-controls="sales-cart-panel"
                         class="relative grid h-9 w-9 shrink-0 place-items-center rounded-full text-slate-600 transition-colors hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff7a1a] dark:text-slate-300 dark:hover:bg-slate-800 md:hidden">
@@ -51,6 +53,10 @@ $publicNav = \App\Helpers\NavbarFactory::publicNavbar($active ?? '', $elements ?
             </x-slot:brand>
             <x-slot:end>
                 @if($publicNav['cart_enabled'])
+                <a href="/suivi-commande"
+                    class="inline-flex min-h-9 items-center rounded-full px-3 text-sm font-bold text-[#10302c] underline underline-offset-4 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff7a1a] dark:text-[#cfe8dc]">
+                    Suivi de commande
+                </a>
                 <button type="button" data-cart-open aria-haspopup="dialog" aria-controls="sales-cart-panel"
                     aria-label="Ouvrir le panier"
                     class="relative grid h-9 w-9 shrink-0 place-items-center rounded-full text-slate-600 transition-colors hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff7a1a] dark:text-slate-300 dark:hover:bg-slate-800">
