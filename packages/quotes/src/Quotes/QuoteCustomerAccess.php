@@ -37,13 +37,17 @@ final class QuoteCustomerAccess
 
     public function url(string $reference, string $token): string
     {
-        $path = '/quotes/verification/' . rawurlencode($reference) . '?token=' . rawurlencode($token);
         $baseUrl = rtrim((string) env('APP_URL', ''), '/');
         if (!$this->isConfigured()) {
             throw new RuntimeException('APP_URL doit être configurée avec l’adresse publique du site pour envoyer un lien client.');
         }
 
-        return $baseUrl . $path;
+        return $baseUrl . $this->path($reference, $token);
+    }
+
+    public function path(string $reference, string $token): string
+    {
+        return '/quotes/verification/' . rawurlencode($reference) . '?token=' . rawurlencode($token);
     }
 
     public function isConfigured(): bool
