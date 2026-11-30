@@ -37,6 +37,29 @@
         let currentAttachments = [];
         let searchTimer = 0;
 
+        const closeActionMenus = () => {
+            root.querySelectorAll('details[data-quote-action-menu][open]').forEach((menu) => {
+                menu.open = false;
+            });
+        };
+        document.addEventListener('click', (event) => {
+            root.querySelectorAll('details[data-quote-action-menu][open]').forEach((menu) => {
+                if (!menu.contains(event.target)) menu.open = false;
+            });
+        });
+        document.addEventListener('keydown', (event) => {
+            if (event.key !== 'Escape') return;
+            const openMenu = root.querySelector('details[data-quote-action-menu][open]');
+            if (!openMenu) return;
+            event.preventDefault();
+            openMenu.open = false;
+            openMenu.querySelector('summary')?.focus();
+        });
+        document.addEventListener('scroll', (event) => {
+            if (event.target?.closest?.('[data-quote-action-menu]')) return;
+            closeActionMenus();
+        }, true);
+
         const statusLabels = {
             new: 'Nouvelle',
             in_progress: 'En préparation',
@@ -122,24 +145,45 @@
                 appendCell(row, formatMoney(quote.total, quote.currency), 'text-right font-semibold tabular-nums');
                 const actionCell = document.createElement('td');
                 actionCell.className = 'px-4 py-3 text-right';
-                const actions = document.createElement('div');
-                actions.className = 'flex min-w-[35rem] flex-wrap justify-end gap-1.5';
+                const actions = document.createElement('details');
+                actions.className = 'relative inline-block text-left';
+                actions.dataset.quoteActionMenu = '1';
+                const trigger = document.createElement('summary');
+                trigger.className = 'inline-flex cursor-pointer list-none items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-bold text-slate-800 shadow-sm transition hover:border-[#10302c] dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100';
+                trigger.textContent = 'Actions';
+                trigger.setAttribute('aria-label', `Actions pour le devis ${quote.reference || ''}`);
+                const menu = document.createElement('div');
+                menu.className = 'fixed z-50 mt-2 max-h-[calc(100vh-1rem)] w-60 max-w-[calc(100vw-1rem)] overflow-y-auto rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl dark:border-slate-700 dark:bg-slate-900';
+                actions.append(trigger, menu);
+                actions.addEventListener('toggle', () => {
+                    if (!actions.open) return;
+                    const bounds = trigger.getBoundingClientRect();
+                    const menuWidth = Math.min(240, window.innerWidth - 16);
+                    menu.style.top = `${Math.max(8, Math.min(bounds.bottom + 6, window.innerHeight - menu.offsetHeight - 8))}px`;
+                    menu.style.left = `${Math.max(8, Math.min(bounds.right - menuWidth, window.innerWidth - menuWidth - 8))}px`;
+                });
                 const addAction = (label, onClick, destructive = false) => {
                     const button = document.createElement('button');
                     button.type = 'button';
                     button.className = destructive
-                        ? 'rounded-md border border-red-300 px-2.5 py-1.5 text-xs font-bold text-red-700 transition hover:bg-red-50 dark:border-red-900 dark:text-red-300 dark:hover:bg-red-950'
-                        : 'rounded-md border border-slate-300 px-2.5 py-1.5 text-xs font-bold text-slate-800 transition hover:border-[#10302c] hover:text-[#10302c] dark:border-slate-700 dark:text-slate-200';
+                        ? 'block w-full rounded-lg px-3 py-2 text-left text-sm font-semibold text-red-700 transition hover:bg-red-50 dark:text-red-300 dark:hover:bg-red-950'
+                        : 'block w-full rounded-lg px-3 py-2 text-left text-sm font-semibold text-slate-800 transition hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800';
                     button.textContent = label;
-                    button.addEventListener('click', onClick);
-                    actions.append(button);
+                    button.addEventListener('click', async (event) => {
+                        actions.open = false;
+                        await onClick(event);
+                    });
+                    menu.append(button);
                 };
                 const addExport = (label, endpoint) => {
                     const link = document.createElement('a');
                     link.href = endpoint + '?id=' + encodeURIComponent(quote.id);
-                    link.className = 'rounded-md border border-slate-300 px-2.5 py-1.5 text-xs font-bold text-slate-800 transition hover:border-[#10302c] hover:text-[#10302c] dark:border-slate-700 dark:text-slate-200';
+                    link.className = 'block w-full rounded-lg px-3 py-2 text-sm font-semibold text-slate-800 transition hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800';
                     link.textContent = label;
-                    actions.append(link);
+                    link.addEventListener('click', () => {
+                        actions.open = false;
+                    });
+                    menu.append(link);
                 };
 
                 addAction('Ouvrir', () => loadDetail(quote.id));
