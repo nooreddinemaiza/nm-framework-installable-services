@@ -1,6 +1,6 @@
 # Gestion des devis
 
-Service indépendant `quotes` — version `1.1.10`. Il fournit un catalogue de
+Service indépendant `quotes` — version `1.1.11`. Il fournit un catalogue de
 produits, services et forfaits, un parcours public de demande, ainsi que des
 outils administratifs de suivi et de réponse commerciale versionnée.
 
@@ -18,10 +18,12 @@ outils administratifs de suivi et de réponse commerciale versionnée.
   changements et téléchargement authentifié des pièces jointes.
 - Propositions commerciales en versions successives, avec remises, taxes,
   conditions, date de validité, PDF et envoi par courriel.
-- Actions par demande pour ouvrir, modifier, contacter le client, préparer une
-  proposition, exporter en PDF/CSV ou supprimer définitivement le dossier.
-- Espace de suivi client accessible par lien secret envoyé par courriel; il
-  affiche les propositions transmises et permet d’accepter une version.
+- Menu unique « Actions » par demande pour ouvrir, modifier, contacter le
+  client, préparer une proposition, exporter en PDF/CSV ou supprimer
+  définitivement le dossier.
+- Espace de suivi client accessible depuis la confirmation publique ou par
+  lien secret envoyé par courriel; il affiche les propositions transmises et
+  permet d’accepter une version.
 - Exports CSV/PDF des demandes et notifications client/équipe lorsque la
   messagerie du framework est configurée.
 
@@ -80,8 +82,10 @@ d’administration contrôlent les permissions côté serveur. Les pièces joint
 sont conservées dans un stockage privé et ne sont servies qu’après vérification
 de l’accès au devis.
 Le lien de suivi est un secret porteur : seul son hash est conservé en base et
-les pages ne sont pas mises en cache ni indexées. Un nouveau courriel de suivi
-ou l’envoi d’une proposition crée un lien actualisé et invalide le précédent.
+les pages ne sont pas mises en cache ni indexées. Le lien affiché à la
+confirmation est limité à la session ayant soumis la demande. Un nouveau
+courriel de suivi ou l’envoi d’une proposition crée un lien actualisé et
+invalide le précédent.
 L’acceptation vérifie le statut et les dates d’expiration côté serveur; la
 version choisie est acceptée et les autres propositions envoyées sont refusées.
 La permission `quotes.delete` autorise une suppression définitive, y compris
