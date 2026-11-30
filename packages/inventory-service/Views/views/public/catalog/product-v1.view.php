@@ -121,7 +121,7 @@ $description = trim((string) ($product['description'] ?? ''));
 $media = array_values($product_media ?? []);
 $isService = ($product['kind'] ?? '') === 'service';
 $kindLabel = $isService ? 'Service' : 'Produit';
-$hasPrice = array_key_exists('price', $product) && $product['price'] !== null;
+$hasPrice = array_key_exists('price', $product) && $product['price'] !== null && $product['price'] !== '';
 $currency = strtoupper((string) ($product['currency'] ?? app()->env('APP_CURRENCY', 'MAD')));
 $discountFinalPrice = $hasPrice && $hasPublicDiscount
     ? (string) $publicDiscount['final_price']
@@ -353,7 +353,13 @@ $renderMedia = static function (array $item, string $fallbackAlt, bool $eager) u
                 </div>
 
                 <div class="py-6">
-                    @include('partials.public.product-cart')
+                    @include('partials.public.product-cart', [
+                        'product' => $product,
+                        'hasPrice' => $hasPrice,
+                        'isService' => $isService,
+                        'discountFinalPrice' => $discountFinalPrice,
+                        'cart_enabled' => (bool) ($cart_enabled ?? false),
+                    ])
                 </div>
 
                 <div class="flex flex-wrap gap-2 border-t border-zinc-200 pt-6 dark:border-zinc-800">
