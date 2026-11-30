@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace NM\Services\InventoryService\Providers;
 
+use App\Seo\SitemapProviderRegistry;
 use Core\Container\AbstractServiceProvider;
 use Core\Database\ConnectionManager;
 use Core\Filesystem\FileReaderInterface;
 use InvalidArgumentException;
+use NM\Services\InventoryService\Catalog\CatalogSitemapProvider;
 use NM\Services\InventoryService\Catalog\CatalogMediaService;
 use NM\Services\InventoryService\Catalog\CatalogService;
 use NM\Services\InventoryService\Catalog\Contracts\ProductReferenceInterface;
@@ -84,6 +86,14 @@ final class InventoryServiceServiceProvider extends AbstractServiceProvider
             ProductReferenceInterface::class,
             fn(): ProductReferenceInterface => $this->app()->get(CatalogService::class)
         );
+        if ($this->has(SitemapProviderRegistry::class)) {
+            $this->get(SitemapProviderRegistry::class)->register(
+                'inventory-service',
+                fn(): CatalogSitemapProvider => new CatalogSitemapProvider(
+                    $this->app()->get(CatalogService::class)
+                )
+            );
+        }
 
         $this->singleton(InventoryConfigurationStore::class, function (): InventoryConfigurationStore {
             return new InventoryConfigurationStore(
