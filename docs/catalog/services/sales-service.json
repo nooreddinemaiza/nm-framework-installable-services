@@ -5,7 +5,7 @@
   "description": "Service ventes: applications clientes, cles d'acces, connecteurs, paniers, commandes, paiements et interface boutique.",
   "author": "nooreddinemaiza",
   "repository": "https://github.com/nooreddinemaiza/nm-framework-installable-services",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "framework": {
     "min_version": "3.0.1",
     "max_version": null
@@ -31,11 +31,11 @@
   },
   "package": {
     "type": "zip",
-    "url": "https://github.com/nooreddinemaiza/nm-framework-installable-services/releases/download/sales-service-v1.0.1/sales-service-1.0.1.zip",
-    "sha256": "ac38bc6b8ad16e7cf9fc309f20c4e0dfb268f486dd1462853120311d391bdb03",
+    "url": "https://github.com/nooreddinemaiza/nm-framework-installable-services/releases/download/sales-service-v1.0.2/sales-service-1.0.2.zip",
+    "sha256": "6fbee2503588bdfb13de6eef75d431777b4c564aea1cb3199af7d7c8106d5fa7",
     "key_id": "hello-release-2026",
-    "signature": "GSvZl7TfQkbNfmD+pFqzWPegz0onZgmfCNc50wpqOsi5QSehQYz32xjgVJWngGiFO3E+p6CyGdxQeoyVSsp+bc3aWcEuZ6viWcy6hADpjWeGmfDYRmaSDKmTgkYthgErfzYDkwJ9Uf4pI5ra1D0t1dDY6u3zK7S9gxZDqBXocF59XF7RIKgt6wiEwCc6OKWQ00xdNvSb2toY2isj1qvq03hU8l76en+iZ42CEwqOuAR8/6Pe83axR1DYH33HjeeUFUXXj2jbpQ2jfv7IxTTCkKzPpmUhPCSEOe75p7JmSsZK1IRBGwjZlxkkz/ZLnWTW7D7D/qgLu8gcsKp/85FNbNYjvjkUa0hkcb4n//Rremr6pnWAEOQTeo3j0wEmrbtnMQZx145Av/R5YLR9LLCRNFzX8RR7qPueZ1k+lPSYIp9JBM0ZbaAj3iz7q1gGBp902BybH5oaz2NcigGjrJSj1Wcb9IW5wQ3egMYy2mBn7Zhlm+9L/vmy8q5iLiQWRqdr"
+    "signature": "zr3+GFvKjO8RFL0t45UIRp8qUoF2jyN4EGA7qA0kvQWOFUZKDtTdPgqfs8TzM88Er15CfykOsEpFxXJfGHZ1poWZeEVPGmbtZZDwOFIGi0ob/s51VPjDL5ORMBztbFdY2i2iS2sHcO7xlvK63xfZ89s2cuAEMMacG534eqBlioIf6tpHqWbGDkCsfR+oRRM3uE1jcgt7+38LRn1YWBSFOEKMNmuf5CvJaF3uDBgMQBfUR/kov10zuFu27m6JQsG/0P09MI3GcQrNEO50ZP7MOdDu+7dVACxYvM5KU54PuUN1b9ZgYPWnidqsE5Ho8qE4hOwwrWDkRDhRzXS9Ce0hPYllNFgMR7S6fb5/kclARQzW/3mCudWEqycXTRugKAQVB2rWRWgfYw4jxPMmjmJuNaN2CFdBhwL+rkWrB+XqMp26kH7birLPXCIowN2oI16z93ALcKLAvPkvJCHRcs6mNBLVetwzMcA17SU9O9F6M5ktJdghPVVtb3LgTIsi0yLd"
   },
-  "published_at": "2026-11-29T15:38:39Z",
+  "published_at": "2026-11-30T00:55:41Z",
   "status": "stable"
 }
