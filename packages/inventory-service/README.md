@@ -7,7 +7,7 @@ vues, scripts et migrations actuellement fournis par l’application.
 
 - Identifiant de paquet : `inventory-service`
 - Namespace : `NM\Services\InventoryService`
-- Version : `1.0.10`
+- Version : `1.0.11`
 - PHP minimal : `8.3`
 
 Le paquet fournit ses bindings, sa configuration par défaut et ses migrations.
@@ -27,6 +27,10 @@ Le package enregistre son fournisseur auprès du registre sitemap du framework.
 Les produits, catégories et marques actifs sont donc inclus dans `/sitemap.xml`;
 les changements de slug, désactivations et suppressions sont reflétés à la
 requête suivante. Les routes de liste publiques restent également déclarées.
+Lorsque la boutique Sales est configurée et active, les fiches produit
+affichent l’ajout au panier et la navigation publique propose le suivi de
+commande. Les scripts du client API tolèrent aussi les chargements répétés
+sans redéfinir leurs propriétés globales non configurables.
 
 Vérifier la structure :
 
