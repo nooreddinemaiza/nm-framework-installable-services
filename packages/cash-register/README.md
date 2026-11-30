@@ -7,7 +7,7 @@ Gestion des caisses, sessions, mouvements, encaissements et remboursements via
 
 - Identifiant : `cash-register`
 - Namespace : `NM\Services\CashRegister`
-- Version : `1.0.2`
+- Version : `1.0.3`
 
 ## Dépendances
 
