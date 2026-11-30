@@ -23,7 +23,7 @@ $input = 'mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-
 $primary = 'inline-flex items-center justify-center rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500';
 $secondary = 'inline-flex items-center justify-center rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800';
 $panel = 'rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900/70';
-$format = static fn(mixed $amount): string => \App\Cash\CashRegisterService::formatAmount((int) $amount);
+$format = static fn(mixed $amount): string => \NM\Services\CashRegister\Cash\CashRegisterService::formatAmount((int) $amount);
 $localize = static fn(string $value): string => (new DateTimeImmutable($value, new DateTimeZone('UTC')))
     ->setTimezone(new DateTimeZone((string) $config['timezone']))
     ->format('d/m/Y H:i:s');
