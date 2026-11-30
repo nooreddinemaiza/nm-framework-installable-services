@@ -5,7 +5,7 @@
   "description": "Gestion des caisses, sessions, mouvements, encaissements et remboursements via Sales.",
   "author": "nooreddinemaiza",
   "repository": "https://github.com/nooreddinemaiza/nm-framework-installable-services",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "framework": {
     "min_version": "3.0.1",
     "max_version": null
@@ -30,11 +30,11 @@
   },
   "package": {
     "type": "zip",
-    "url": "https://github.com/nooreddinemaiza/nm-framework-installable-services/releases/download/cash-register-v1.0.2/cash-register-1.0.2.zip",
-    "sha256": "f8d285ebc057f7f5324dc451e6212e95f87101be620aadc68b46df09a07008f2",
+    "url": "https://github.com/nooreddinemaiza/nm-framework-installable-services/releases/download/cash-register-v1.0.3/cash-register-1.0.3.zip",
+    "sha256": "0fa0fb8443db8fa4c397c8fb6a7ea5744e2e105bd545b45b3d9e77d01add9f78",
     "key_id": "hello-release-2026",
-    "signature": "00pjNBzPbJkmQDguW0IGq6Sn32Y4y9y4PdsDrLBZBTsqXDmp9etTdW53DGaEgfCwhkK/RgZRU7V3NLyuDdjl6aanAPHd0V+l56W61BpknqpBFuQmQHXdKznazNfMUcZQ6zk9b6EmjxQ0fVKknIS3xOvH9fiAho5mO08Z1XVmQVlR3b+ZRSqcxjrAtmgxnExvLaQYXCwCgh4Dboc6nR/cBUtOaMp+L21asCDl8tL5C9/gPmL6AifZJJq2xIgIvDCRWpMVNlUD6qZ31/7382dEdAXdrITjLnOhAeATKWAk0Q9aj1ml0ELu79/KIZyBbwAa3evPKJXt/wGJ1oByG7P9SHGhcOD5cwrFZvc2qLCairCSNVe8KXBICP7DZnLMVu+/lWze5Wj4JnBfjznekjX8TD5XIYR1WP7OLbaysTUcqxIJXTuk0SRudgHgZ61c9LXpN79QMSVjmzaOfGLUQQzb/LzJMo7Yft5wc5XD/6YEjtUTaPXVjlsblEHgPxekXdem"
+    "signature": "eNDyvXnksxdvXpfXRJWuhfzMQfjjnaV0yVUnGhCqd2XphJGS2sKCKucgyUOmzzndP196iT3QrhDHaN4dduDPuAt5Iwd7GfiDhngsPrx4Ft5sXMh4Gtgz8lUuadCM15XnNG4at6oqXnoj6Qdm2XbzI93lxCuBu8R47n4+xJH+qC1te3a057U3DG4TevM7FkGB9Mz3T8W9T/7zAG26kLbr3QAqlq0oAFJsoaxIQckSIZ1Jy/sFQwA1Z7hHMdPQdUmhAa/QovJUHDEVBLClyok6Z5HgaCx6w7AmGiyo7Du6aaBsPQw+rVwN9Zzsz9Y+EDrURzFAx9prnbhryB+6zh3SCJFTwOFPi5wSsBMFhT03Qa0GQPy5FjTgWXruPVz1wRN6EAK26z50t6JA4M7A/N4Pjx/pVYUj0emSN3OVaxY+YBqCIBwOI2TfYUuV5gUAbyPVgY/Kmzngc2mQS4SgNJm8ITFaKtWCpR+ZQ7UuxytoYrXH+aV0jgpuvOJuPtTseZGM"
   },
-  "published_at": "2026-11-30T23:03:37Z",
+  "published_at": "2026-11-30T23:26:26Z",
   "status": "stable"
 }
