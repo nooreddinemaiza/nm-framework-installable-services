@@ -7,7 +7,7 @@ vues, scripts et migrations actuellement fournis par l’application.
 
 - Identifiant de paquet : `inventory-service`
 - Namespace : `NM\Services\InventoryService`
-- Version : `1.0.13`
+- Version : `1.0.14`
 - PHP minimal : `8.3`
 
 Le paquet fournit ses bindings, sa configuration par défaut et ses migrations.
@@ -31,6 +31,14 @@ Lorsque la boutique Sales est configurée et active, les fiches produit
 affichent l’ajout au panier et la navigation publique propose le suivi de
 commande. Les scripts du client API tolèrent aussi les chargements répétés
 sans redéfinir leurs propriétés globales non configurables.
+
+Les pages publiques du paquet se trouvent sous `Views/views/` et sont rendues
+avec le préfixe `views.`. Les routes publiques utilisent ces vues du paquet,
+ce qui garde la navigation active cohérente entre l’accueil, la boutique, les
+catégories, les marques et les fiches produit. Le jeton de formulaire nommé
+`creation_token` est généré par requête; l’audit statique peut le signaler
+comme secret potentiel dans les règles et libellés, mais aucune valeur de
+jeton n’est stockée dans les sources.
 
 Vérifier la structure :
 
