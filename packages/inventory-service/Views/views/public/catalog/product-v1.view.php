@@ -188,7 +188,7 @@ $renderMedia = static function (array $item, string $fallbackAlt, bool $eager) u
     <?php
 };
 ?>
-@include('partials.site-nav', ['active' => ''])
+@include('partials.site-nav', ['active' => 'shop'])
 <main class="min-h-screen bg-white text-zinc-700 antialiased dark:bg-zinc-950 dark:text-zinc-300">
     <div class="mx-auto max-w-7xl px-4 pb-24 pt-6 sm:px-6 lg:px-8">
 
