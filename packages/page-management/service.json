@@ -3,7 +3,7 @@
   "id": "page-management",
   "name": "Page Management",
   "description": "Gestion de pages publiques, templates, sections, blocs, menus, SEO et révisions.",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "author": "nooreddinemaiza",
   "namespace": "NM\\Services\\PageManagement",
   "provider": "NM\\Services\\PageManagement\\Providers\\PageManagementServiceProvider",
