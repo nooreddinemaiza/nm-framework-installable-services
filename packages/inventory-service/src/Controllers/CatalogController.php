@@ -621,7 +621,7 @@ final class CatalogController extends Controller
 
     public function publicHome(): Response
     {
-        return new Response($this->factory->render('public.catalog.home', [
+        return new Response($this->factory->render('views.public.catalog.home', [
             'title' => 'Accueil',
             'home_categories' => array_slice($this->catalog->publicCatalogReferences('category'), 0, 6),
             'home_brands' => array_slice($this->catalog->publicCatalogReferences('brand'), 0, 6),
@@ -632,7 +632,7 @@ final class CatalogController extends Controller
 
     public function publicStorefront(Request $request): Response
     {
-        return new Response($this->factory->render('public.catalog.storefront', [
+        return new Response($this->factory->render('views.public.catalog.storefront', [
             'title' => 'Boutique',
             ...$this->publicStorefrontData($request),
             'trending_products' => $this->publicTrendingSelection(),
@@ -645,7 +645,7 @@ final class CatalogController extends Controller
 
         return $this->jsonResponse([
             'success' => true,
-            'results_html' => $this->factory->render('public.catalog.storefront-results', $data),
+            'results_html' => $this->factory->render('views.public.catalog.storefront-results', $data),
             'filters_html' => $this->factory->render('partials.public.storefront-active-filters', $data),
             'filters' => $data['storefront_filters'],
             'categories' => $data['storefront_categories'],
@@ -715,7 +715,7 @@ final class CatalogController extends Controller
         $hero = $this->catalog->publicHeroProduct('category', (int) $category['entity']['id']);
         $heroProducts = $hero === null ? [] : $this->preparePublicProducts([$hero]);
 
-        return new Response($this->factory->render('public.catalog.reference', [
+        return new Response($this->factory->render('views.public.catalog.reference', [
             'title' => (string) $category['entity']['name'],
             'reference' => $category['entity'],
             'reference_kind' => 'category',
@@ -729,7 +729,7 @@ final class CatalogController extends Controller
 
     public function publicCategories(): Response
     {
-        return new Response($this->factory->render('public.catalog.references', [
+        return new Response($this->factory->render('views.public.catalog.references', [
             'title' => 'Catégories',
             'csrf_token' => (new CsrfTokenManager($this->session))->generateToken(),
             'reference_kind' => 'category',
@@ -751,7 +751,7 @@ final class CatalogController extends Controller
         $hero = $this->catalog->publicHeroProduct('brand', (int) $brand['entity']['id']);
         $heroProducts = $hero === null ? [] : $this->preparePublicProducts([$hero]);
 
-        return new Response($this->factory->render('public.catalog.reference', [
+        return new Response($this->factory->render('views.public.catalog.reference', [
             'title' => (string) $brand['entity']['name'],
             'reference' => $brand['entity'],
             'reference_kind' => 'brand',
@@ -766,7 +766,7 @@ final class CatalogController extends Controller
     public function publicBrands(): Response
     {
         $this->register_csrf($this->session, 'token');
-        return new Response($this->factory->render('public.catalog.references', [
+        return new Response($this->factory->render('views.public.catalog.references', [
             'title' => 'Marques',
             'reference_kind' => 'brand',
             'csrf_token' => $this->csrfManager->generateToken(),
@@ -778,7 +778,7 @@ final class CatalogController extends Controller
 
     public function publicTags(): Response
     {
-        return new Response($this->factory->render('public.catalog.tags', [
+        return new Response($this->factory->render('views.public.catalog.tags', [
             'title' => 'Tags',
             'tags' => $this->catalog->publicTags(),
             'csrf_token' => (new CsrfTokenManager($this->session))->generateToken(),
@@ -793,7 +793,7 @@ final class CatalogController extends Controller
         }
         $taggedContent['products'] = $this->preparePublicProducts($taggedContent['products']);
 
-        return new Response($this->factory->render('public.catalog.tag', [
+        return new Response($this->factory->render('views.public.catalog.tag', [
             'title' => (string) $taggedContent['tag'],
             'tagged_content' => $taggedContent,
             'csrf_token' => (new CsrfTokenManager($this->session))->generateToken(),
