@@ -5,7 +5,7 @@
   "description": "Gestion de pages publiques, templates, sections, blocs, menus, SEO et révisions.",
   "author": "nooreddinemaiza",
   "repository": "https://github.com/nooreddinemaiza/nm-framework-installable-services",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "framework": {
     "min_version": "3.0.1",
     "max_version": null
@@ -29,11 +29,11 @@
   },
   "package": {
     "type": "zip",
-    "url": "https://github.com/nooreddinemaiza/nm-framework-installable-services/releases/download/page-management-v1.0.1/page-management-1.0.1.zip",
-    "sha256": "81824d5c91974d471dc4f775af6434a6723d7ca2a9393895aa4c11b0e3ce7491",
+    "url": "https://github.com/nooreddinemaiza/nm-framework-installable-services/releases/download/page-management-v1.0.2/page-management-1.0.2.zip",
+    "sha256": "8af0876049255323602e38fdc7dcafe162134a335fc2e86a6c3b0181d7014a60",
     "key_id": "hello-release-2026",
-    "signature": "bmZ8A7ZHPQQRU0tG4IR73A3ChE0hSg25IRCnP7huXAXjAyVndyxFAXjlJ6rgoa8jAroIrh/YEp8DAS95F35eABqyXlgk9yNEnz7gSRyvf/qRhDmkgOtoZ5hNnxfJZ1I+yAuN1+PQUqNBXgASUL7HVVPByS7u30MItd9EH1XDx6bucTr0QS8uaL4kDYxqDrLUERp0ydrmLFDzWCQALPsave3RZX4tlKa//H7tfnuF3htVQIUvcZcikJiQ8MJVxFT1EkEQDk+AbK9kONARJo2mMYdpjQYRS0C+c8xuSsz5tpK+rPOr/vg4k1QgxpbY1rH9vNNMUywNo645s7rKWGjdqJ7x4Znqela0kBn0kq5vmsc5pVQZujeWrdIQjP6PgkBEikEb78OwP+UV/7wrACx8RlpbN2MHODGdRwO8nVpIvkGSyB0kQOVdOU8Ws9zYMvH12xRN3ZyXxgY3hksfxmpAClOJzV6U/vsmxOmzrBuoXiOOBf5VLANZ5CLDllQb8ud2"
+    "signature": "Q4xDM52qeOcbLWKzN0D4qSJrdfqlEJJ2GvOXGUqUODWzyu50YSwzC9cPRVtFUZDtfsLlgrfqcPj5aI1IW6qJ3KvxrIvD3TyCiQNyaUZlvODahN5hvd2gaevQ1WXKI3zCwqyOS3+54qZNO62X71HZRXHxkoJlpJ7UJexTwyVxPEzzyfQx9TY6P21KkCY+tSZmNGS+bp6nBYJrt8wU1FRl/oWqeZnw3+Fa73T1lZ+FEwZNJur3PKt3UosVrYWWhZQQtC5adOinLITQ3TaRWTks6w85NTaZ1vXcZzhJC0l4kMbI/bk8U0o03gQwHIE4pzQwhs2JxsbOI1EIHoMq2s3upFm6dx1ZFqdtOBjLh0KP3ppkHwnlFH7cKvU9LDqTarfFb61DJ9WhBmIyQ4lDG5YsCJ1bahIEQRhR0yJ1L79ytwjQMfTJvNtRn9VonyVQnVhdqkA0xGBWDsYgnnEz08GKAKQK7wt9oRbxt5/VevtnYXC78uOigM5fExOTjJOLQea6"
   },
-  "published_at": "2026-11-29T15:36:28Z",
+  "published_at": "2026-12-01T15:03:25Z",
   "status": "stable"
 }
