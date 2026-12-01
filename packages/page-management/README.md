@@ -1,5 +1,8 @@
 # Page Management
 
+Service indépendant `page-management` — version `1.0.2`, namespace
+`NM\Services\PageManagement`.
+
 Gestion de pages publiques, templates, sections, blocs, menus, SEO et révisions.
 
 ## Dépendances
