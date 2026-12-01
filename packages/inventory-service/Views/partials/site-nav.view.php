@@ -11,9 +11,22 @@ $stripDecorativeIcons = static function (array $items) use (&$stripDecorativeIco
 
     return $items;
 };
-$publicNav['items'] = $stripDecorativeIcons(
-    \Core\View\Component\NavTree::toArrays($publicNav['items'])
-);
+$items = \Core\View\Component\NavTree::toArrays($publicNav['items']);
+$publicNav['items'] = [];
+foreach ($items as $item) {
+    if (($item['key'] ?? null) === 'sales' && is_array($item['children'] ?? null)) {
+        foreach ($item['children'] as $child) {
+            if (($child['key'] ?? null) === 'shop') {
+                $child['label'] = 'Boutique';
+            }
+            $publicNav['items'][] = $child;
+        }
+        continue;
+    }
+
+    $publicNav['items'][] = $item;
+}
+$publicNav['items'] = $stripDecorativeIcons($publicNav['items']);
 $publicNav['size'] = 'sm';
 ?>
 @cdn('scripts', '/dashboard/service-assets/inventory-service/api-client.js')
