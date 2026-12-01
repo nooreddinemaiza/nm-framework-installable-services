@@ -364,14 +364,12 @@ final class QuotePublicController extends Controller
             $this->storeCartItem($this->payload($request));
             return new RedirectResponse('/quotes/cart', 303);
         } catch (InvalidArgumentException $exception) {
-            $message = htmlspecialchars($exception->getMessage(), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-            return new Response(
-                '<!doctype html><html lang="fr"><meta charset="utf-8"><title>Demande de devis</title>'
-                . '<main><h1>Impossible d’ajouter cette offre</h1><p>' . $message . '</p>'
-                . '<p><a href="/quotes/catalog">Retour au catalogue</a></p></main></html>',
-                422,
-                ['Content-Type' => 'text/html; charset=UTF-8'],
-            );
+            return $this->render('public.quotes.error', [
+                'error_title' => 'Impossible d’ajouter cette offre',
+                'error_message' => $exception->getMessage(),
+                'return_url' => '/quotes/catalog',
+                'return_label' => 'Retour au catalogue',
+            ], 422, ['Content-Type' => 'text/html; charset=UTF-8']);
         }
     }
 
@@ -434,13 +432,15 @@ final class QuotePublicController extends Controller
             return $this->jsonResponse(['success' => false, 'error' => $message], $status);
         }
 
-        $escapedMessage = htmlspecialchars($message, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
         $verificationUrl = '/quotes/verification/' . rawurlencode($reference) . '?token=' . rawurlencode($token);
-        return new Response(
-            '<!doctype html><html lang="fr"><meta charset="utf-8"><title>Suivi du devis</title>'
-                . '<main><h1>Impossible d’accepter cette proposition</h1><p>' . $escapedMessage . '</p>'
-                . '<p><a href="' . htmlspecialchars($verificationUrl, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')
-                . '">Retourner au suivi du devis</a></p></main></html>',
+        return $this->render(
+            'public.quotes.error',
+            [
+                'error_title' => 'Impossible d’accepter cette proposition',
+                'error_message' => $message,
+                'return_url' => $verificationUrl,
+                'return_label' => 'Retourner au suivi du devis',
+            ],
             $status,
             [
                 'Content-Type' => 'text/html; charset=UTF-8',
@@ -452,12 +452,12 @@ final class QuotePublicController extends Controller
     }
 
     /** @param array<string, mixed> $data */
-    private function render(string $view, array $data = []): Response
+    private function render(string $view, array $data = [], int $status = 200, array $headers = []): Response
     {
         if (!$this->factory instanceof ViewFactory) {
             throw new \RuntimeException('La fabrique de vues n’est pas disponible.');
         }
-        return new Response($this->factory->render($view, $data));
+        return new Response($this->factory->render($view, $data), $status, $headers);
     }
 
     /** @return array<string, mixed> */
