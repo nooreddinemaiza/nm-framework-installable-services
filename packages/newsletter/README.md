@@ -1,6 +1,6 @@
 # Newsletter
 
-Version du paquet : `1.0.3`.
+Version du paquet : `1.0.4`.
 
 Service installable de gestion des inscriptions à une newsletter avec double
 opt-in, consentement, jetons hachés, limitation de débit, journalisation,
