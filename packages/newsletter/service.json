@@ -1,0 +1,34 @@
+{
+  "package_format": 1,
+  "id": "newsletter",
+  "name": "Newsletter",
+  "description": "Gestion sécurisée des abonnements, du double opt-in, des désinscriptions et des envois de newsletter.",
+  "version": "1.0.0",
+  "author": "nooreddinemaiza",
+  "namespace": "NM\\Services\\Newsletter",
+  "provider": "NM\\Services\\Newsletter\\Providers\\NewsletterServiceProvider",
+  "framework": {
+    "min_version": "3.0.1",
+    "max_version": null
+  },
+  "php": {
+    "min": "8.3",
+    "max": null
+  },
+  "extensions": [
+    "json",
+    "openssl"
+  ],
+  "dependencies": [
+    "database",
+    "email"
+  ],
+  "components": {
+    "routes": true,
+    "migrations": true,
+    "seeders": false,
+    "views": true,
+    "config": true,
+    "resources": true
+  }
+}
