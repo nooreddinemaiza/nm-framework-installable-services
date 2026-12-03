@@ -5,7 +5,7 @@
   "description": "Gestion sécurisée des abonnements, du double opt-in, des désinscriptions et des envois de newsletter.",
   "author": "nooreddinemaiza",
   "repository": "https://github.com/nooreddinemaiza/nm-framework-installable-services",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "framework": {
     "min_version": "3.0.1",
     "max_version": null
@@ -18,10 +18,7 @@
     "json",
     "openssl"
   ],
-  "dependencies": [
-    "database",
-    "email"
-  ],
+  "dependencies": [],
   "components": {
     "routes": true,
     "migrations": true,
@@ -32,11 +29,11 @@
   },
   "package": {
     "type": "zip",
-    "url": "https://github.com/nooreddinemaiza/nm-framework-installable-services/releases/download/newsletter-v1.0.1/newsletter-1.0.1.zip",
-    "sha256": "7617dcc5db1efc6d0ac06dfc69ccd8930a0583d4118b10faa63d48b8ab74850b",
+    "url": "https://github.com/nooreddinemaiza/nm-framework-installable-services/releases/download/newsletter-v1.0.2/newsletter-1.0.2.zip",
+    "sha256": "044c02de3dbeeb1306c4099ab989437a7d0af837e8d14969f0251bc3a17a8908",
     "key_id": "hello-release-2026",
-    "signature": "dLV6wT/zbRz5rHrIe15y5GjXEcceKbhyJ2qmTD+bBPmth0yU6StaxB9ZnlMILd7SDhe5y174fLixvFjvIBAqOfxix40tT93N3szc/iQtInKsPFSVcbBKCOV6QMEW77Ry43ZCf0lKB3pYnnGGVBdSzzCNchK5IEg79mIN3zA5Fsy0bXLXuI8QSaBKE98EQypsWWqk5GxnskVMYsKrWgk7ekULEL9cQa41GAkSZ2QA9w6aeomaca39XGwPm+G9foBdW7HpZtoGUCicFR0scqQHxTQS4CnGLTVYf1dI0ax05WIbsoeSIUezg5wU2Z+stvftCD0cPPtlNgAHoG6d1wabBNG9/JYpijsGcs1NxGpxdu8T4eBeUfDGpNsB1QuN6fY+v0Ykb9bcUzzpHXvoFZ1iuABwl/5RwAc8WFTQjk/Vtezhvg/ollis9L7srjcRd2swDBo2vfvvifdSnZYCDAi0Mcidh3Sair9HQEWXqmJjDyKR7dyvxYJpyC6KFHSM8vv6"
+    "signature": "rqLpNcRGnOd+C+khG4093FbTMj0pFmqKBbBJzar2jaZG+Q1AjMCkOKby4n5bAtyMmhoxSXfk/sqOpQvW99RozP4A4EynHtRDauJKDW0nsCMM9HVJATvuIMK8L0IQJd2lhBscs061gL1FjxbhwVR3OsezRco7rOy3SurA8wz23Lxxggb0NthUqQ040DL2NxHuVdp39srpJgG3iBoMKEc5QCOPocw9lBCUmF28Q5t447VyHFmcAvO7lxW/PBybLykT0aqTP3SgK9n83JE4V6hghv/Uvi80KgL42o1Godsu9IIrntfSYCNn7V93VIzPjeFgQuBD0JSCzoxXdEo0vIB9TT1Ci87Y+UJn6YjoeXtdPFg2CkxMkZQR5XVibUxHIr7A28nDAyHi4tlXJxKaNPjscosJWh3VBzTV6XjowMFOof2JyG9Ntlh22eqUdMQ66nf8iFFNqQEMmGGQgfvjv1/zcMyfQ5atzLKRsBc+lGgCbhfZUNznHg2Yy/sDAZ5hgb9Z"
   },
-  "published_at": "2026-12-03T00:19:00Z",
+  "published_at": "2026-12-03T00:24:35Z",
   "status": "stable"
 }
