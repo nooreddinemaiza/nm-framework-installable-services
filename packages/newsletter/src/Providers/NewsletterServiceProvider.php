@@ -6,6 +6,7 @@ namespace NM\Services\Newsletter\Providers;
 
 use Core\Container\AbstractServiceProvider;
 use Core\Mail\MailerInterface;
+use App\Services\Mail;
 use Core\Services\IndependentServiceRegistry;
 use NM\Services\Newsletter\Services\NewsletterConfigurationStore;
 use NM\Services\Newsletter\Services\NewsletterState;
@@ -16,6 +17,9 @@ final class NewsletterServiceProvider extends AbstractServiceProvider
 {
     public function register(): void
     {
+        $this->singleton(MailerInterface::class, fn(): MailerInterface =>
+            new Mail($this->app()->viewFactory())
+        );
         $this->singleton(NewsletterConfigurationStore::class, static fn(): NewsletterConfigurationStore =>
             new NewsletterConfigurationStore()
         );
