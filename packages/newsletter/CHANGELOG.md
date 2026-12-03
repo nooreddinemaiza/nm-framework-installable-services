@@ -1,5 +1,9 @@
 # Journal des modifications
 
+## 1.0.4 — 2026-12-03
+
+- Correction du binding du service email intégré via App\\Services\\Mail.
+
 ## 1.0.3 — 2026-12-03
 
 - Correction du modal de configuration: contenu HTML, chargement API et fermeture.
