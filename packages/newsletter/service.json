@@ -3,7 +3,7 @@
   "id": "newsletter",
   "name": "Newsletter",
   "description": "Gestion sécurisée des abonnements, du double opt-in, des désinscriptions et des envois de newsletter.",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "author": "nooreddinemaiza",
   "namespace": "NM\\Services\\Newsletter",
   "provider": "NM\\Services\\Newsletter\\Providers\\NewsletterServiceProvider",
