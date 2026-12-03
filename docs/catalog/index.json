@@ -1,6 +1,6 @@
 {
-  "catalog_version": 87,
-  "updated_at": "2026-12-01T19:25:52Z",
+  "catalog_version": 88,
+  "updated_at": "2026-12-03T00:13:14Z",
   "services": [
     {
       "id": "articles",
@@ -25,6 +25,10 @@
     {
       "id": "messaging",
       "manifest": "catalog/services/messaging.json"
+    },
+    {
+      "id": "newsletter",
+      "manifest": "catalog/services/newsletter.json"
     },
     {
       "id": "online-payments",
