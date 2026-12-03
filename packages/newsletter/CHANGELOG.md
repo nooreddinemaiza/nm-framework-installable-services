@@ -1,5 +1,9 @@
 # Journal des modifications
 
+## 1.0.3 — 2026-12-03
+
+- Correction du modal de configuration: contenu HTML, chargement API et fermeture.
+
 ## 1.0.2 — 2026-12-03
 
 - Correction: base de données et email sont désormais des capacités intégrées, sans dépendance installable.
