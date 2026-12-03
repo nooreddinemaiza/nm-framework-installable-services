@@ -5,7 +5,7 @@
   "description": "Gestion sécurisée des abonnements, du double opt-in, des désinscriptions et des envois de newsletter.",
   "author": "nooreddinemaiza",
   "repository": "https://github.com/nooreddinemaiza/nm-framework-installable-services",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "framework": {
     "min_version": "3.0.1",
     "max_version": null
@@ -32,11 +32,11 @@
   },
   "package": {
     "type": "zip",
-    "url": "https://github.com/nooreddinemaiza/nm-framework-installable-services/releases/download/newsletter-v1.0.0/newsletter-1.0.0.zip",
-    "sha256": "61d665dee312b7f6f1607314eaff63481488f225be4baec721f3ae3a53921e3f",
-    "key_id": "newsletter-release-2026",
-    "signature": "ny9z1W1/39IqhaLh7c/W6Q90qQr/HvUyLX6Z3MeaUlVo6eA3+K4kaPA8MAVsnAbjaNbYEb3FFOSAQr0GuaE7RVVMx634XQ4jTLGiMVei/igI6sejqhWmXWdes2dx8NFIa6kA0Z6nVS42OGzCGh2SDfillagepZr0rV2tvW8w5TzuD9ZaQwbd3/wu+jb3hZvogkmIKJgpxVB6O23BkQos4ypZU4a8WHLiEtkwJOp3238r3JechM7yi8zJc2SogyD/Bx+igiuIV8yJqdl8m1FuM8mnBwCVtSWwUy9DvIL1z821uJbtB3NPchCfPvSweIUYHtPmZwt9yoLWhA6PK1+lhU3B7UcA+u6012dC3KQqb1ZEhjgVGntyPS2GzURjgRfqf/33+72vFhRLLThqSL8d2I8ZGWq0j5Kfm7Gu1naw8+mzZC+HAfHEVH4iCyyCqUlxKb9iX/7RBwsIeXXCZurZcQRX0bIbyRvWYBie0FPUkQh7bL7DEkiAeDE3jRlct11a"
+    "url": "https://github.com/nooreddinemaiza/nm-framework-installable-services/releases/download/newsletter-v1.0.1/newsletter-1.0.1.zip",
+    "sha256": "7617dcc5db1efc6d0ac06dfc69ccd8930a0583d4118b10faa63d48b8ab74850b",
+    "key_id": "hello-release-2026",
+    "signature": "dLV6wT/zbRz5rHrIe15y5GjXEcceKbhyJ2qmTD+bBPmth0yU6StaxB9ZnlMILd7SDhe5y174fLixvFjvIBAqOfxix40tT93N3szc/iQtInKsPFSVcbBKCOV6QMEW77Ry43ZCf0lKB3pYnnGGVBdSzzCNchK5IEg79mIN3zA5Fsy0bXLXuI8QSaBKE98EQypsWWqk5GxnskVMYsKrWgk7ekULEL9cQa41GAkSZ2QA9w6aeomaca39XGwPm+G9foBdW7HpZtoGUCicFR0scqQHxTQS4CnGLTVYf1dI0ax05WIbsoeSIUezg5wU2Z+stvftCD0cPPtlNgAHoG6d1wabBNG9/JYpijsGcs1NxGpxdu8T4eBeUfDGpNsB1QuN6fY+v0Ykb9bcUzzpHXvoFZ1iuABwl/5RwAc8WFTQjk/Vtezhvg/ollis9L7srjcRd2swDBo2vfvvifdSnZYCDAi0Mcidh3Sair9HQEWXqmJjDyKR7dyvxYJpyC6KFHSM8vv6"
   },
-  "published_at": "2026-12-03T00:12:25Z",
+  "published_at": "2026-12-03T00:19:00Z",
   "status": "stable"
 }
