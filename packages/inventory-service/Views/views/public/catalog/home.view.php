@@ -70,6 +70,13 @@ $description = 'Parcourez les produits et services du catalogue, puis consultez 
 @og('title', (string) app()->config('app.name'))
 @og('description', $description)
 
+<?php
+$newsletterHomeSection = '';
+if (app()->has(\Core\Services\Registry\IndependentServiceManager::class)
+    && app()->get(\Core\Services\Registry\IndependentServiceManager::class)->isEnabled('newsletter')) {
+    $newsletterHomeSection = app()->get(\NM\Services\Newsletter\Services\NewsletterPublicSection::class)->render('home');
+}
+?>
 @section('content')
 @cdn('scripts', '/dashboard/service-assets/inventory-service/product-modal.js')
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -280,6 +287,7 @@ $description = 'Parcourez les produits et services du catalogue, puis consultez 
                 <a class="shrink-0 <?= $btnOnOrange ?>" href="/boutique">Voir toute la boutique</a>
             </div>
         </section>
+        <?= $newsletterHomeSection ?>
     </div>
 </main>
 <footer class="shelf border-t-2 border-[#10302c]/20 bg-[#cfe8dc] text-[#10302c] dark:border-[#cfe8dc]/20 dark:bg-[#0c1c1a] dark:text-[#cfe8dc]">
