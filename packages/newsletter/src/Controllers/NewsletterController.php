@@ -46,7 +46,9 @@ final class NewsletterController extends Controller
         }
         $ip = (string) ($request->server->get('REMOTE_ADDR') ?? '0.0.0.0');
         $result = $this->subscriptions->subscribe($request->json() ?? $request->all(), $ip);
-        return $this->jsonResponse($result, $result['success'] ? 200 : 422);
+        $status = (int) ($result['_http_status'] ?? ($result['success'] ? 200 : 422));
+        unset($result['_http_status']);
+        return $this->jsonResponse($result, $status);
     }
 
     public function confirm(Request $request): Response
@@ -79,9 +81,20 @@ final class NewsletterController extends Controller
 
     public function dashboard(Request $request): Response
     {
-        $this->requireAuthorized();
-        return Response::view($this->views->render('dashboard.index', [
+        $user = $this->requireAuthorized();
+        return new Response($this->views->renderWithLayout('app', 'dashboard', [
+            'title' => 'Newsletter',
             'subscribers_count' => Subscriber::query()->count(),
+            'csrf_token' => (new \Core\Security\CsrfTokenManager(app()->session()))->generateToken(),
+            'user' => $user->toArray(),
+            'navelements' => \App\Helpers\NavbarFactory::navbar($user),
+            'admin_permissions' => $user->effectivePermissions('string'),
+            'content_name' => 'dashboard.index',
+            'activeNavTab' => 'newsletter',
+            'showHome' => true,
+            'breadcrumbs' => [
+                ['label' => 'Newsletter'],
+            ],
         ]));
     }
 
@@ -107,6 +120,7 @@ final class NewsletterController extends Controller
         foreach ($rows as $subscriber) {
             $data[] = [
                 'reference' => (string) $subscriber->getAttribute('email_hash'),
+                'email' => (string) $subscriber->getAttribute('email'),
                 'status' => $subscriber->getAttribute('status'),
                 'confirmed_at' => $subscriber->getAttribute('confirmed_at'),
                 'consent_at' => $subscriber->getAttribute('consent_at'),
@@ -182,11 +196,13 @@ final class NewsletterController extends Controller
         return $this->jsonResponse(['success' => true, 'message' => 'Envoi préparé.']);
     }
 
-    private function requireAuthorized(): void
+    private function requireAuthorized(): User
     {
         $user = app()->user();
         if (!$user instanceof User || !$user->is_active() || !$user->isSuper()) {
             throw new \Core\Exceptions\Http\NotFoundHttpException();
         }
+
+        return $user;
     }
 }
