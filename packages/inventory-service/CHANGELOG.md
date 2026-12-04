@@ -1,5 +1,9 @@
 # Journal des modifications
 
+## 1.0.18 — 2026-12-04
+
+- Signer le paquet avec la clé approuvée hello-release-2026
+
 ## 1.0.17 — 2026-12-04
 
 - Rendre les descriptions publiques sûres et prévisibles
