@@ -1,5 +1,9 @@
 # Journal des modifications
 
+## 1.1.1 — 2026-12-04
+
+- Remplace les confirmations natives du dashboard par Toaster.confirm.
+
 ## 1.1.0 — 2026-12-04
 
 - Ajoute la gestion x-table, les catégories et l’activation immédiate avec bienvenue best-effort.
