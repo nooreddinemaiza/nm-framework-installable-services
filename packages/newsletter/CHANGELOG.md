@@ -1,5 +1,9 @@
 # Journal des modifications
 
+## 1.1.3 — 2026-12-04
+
+- Corrige le ciblage des envois selon la sélection active du tableau.
+
 ## 1.1.2 — 2026-12-05
 
 - Ajoute l’ajout manuel d’abonnés, les envois globaux avec contenu riche et ciblage par sélection ou période, ainsi que les statistiques avec graphiques.
