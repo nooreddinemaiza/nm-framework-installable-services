@@ -1,3 +1,15 @@
+async function confirmNewsletterAction(message, options) {
+    if (typeof window.Toaster?.confirm !== 'function') {
+        window.Toaster?.warning('La confirmation est indisponible; action annulée.');
+        return false;
+    }
+
+    return Boolean(await window.Toaster.confirm(message, {
+        cancelText: 'Annuler',
+        ...options,
+    }));
+}
+
 document.addEventListener('alpine:init', () => {
     Alpine.store('newsletter', {
         rows: [],
@@ -100,13 +112,19 @@ document.addEventListener('alpine:init', () => {
                 window.Toaster?.warning('Choisissez une catégorie.');
                 return;
             }
-            if (['delete', 'deactivate'].includes(action)) {
-                const prompt = action === 'delete'
-                    ? 'Supprimer définitivement les abonnés sélectionnés et leurs données associées ?'
-                    : 'Désactiver les abonnés sélectionnés ?';
-                if (!window.confirm(prompt)) return;
-            }
             try {
+                if (['delete', 'deactivate'].includes(action)) {
+                    const deleting = action === 'delete';
+                    const prompt = deleting
+                        ? 'Supprimer définitivement les abonnés sélectionnés et leurs données associées ?'
+                        : 'Désactiver les abonnés sélectionnés ?';
+                    const confirmed = await confirmNewsletterAction(prompt, {
+                        type: deleting ? 'danger' : 'warning',
+                        title: deleting ? 'Supprimer la sélection' : 'Désactiver la sélection',
+                        confirmText: deleting ? 'Supprimer' : 'Désactiver',
+                    });
+                    if (!confirmed) return;
+                }
                 await this.requestBulk(action, ids, action === 'categorize'
                     ? { category_id: Number(this.bulkCategoryId) }
                     : {});
@@ -134,8 +152,13 @@ document.addEventListener('alpine:init', () => {
         },
 
         async deactivate(id) {
-            if (!window.confirm('Désactiver cet abonné ?')) return;
             try {
+                const confirmed = await confirmNewsletterAction('Désactiver cet abonné ?', {
+                    type: 'warning',
+                    title: 'Désactiver l’abonné',
+                    confirmText: 'Désactiver',
+                });
+                if (!confirmed) return;
                 const result = await window.api.post(`/dashboard/newsletter/subscribers/${id}/deactivate`, {}, { toast: false });
                 if (!result.success) throw new Error(result.message || 'Impossible de désactiver cet abonné.');
                 window.Toaster?.success(result.message || 'Abonné désactivé.');
@@ -146,8 +169,16 @@ document.addEventListener('alpine:init', () => {
         },
 
         async remove(id) {
-            if (!window.confirm('Supprimer définitivement cet abonné et ses données associées ?')) return;
             try {
+                const confirmed = await confirmNewsletterAction(
+                    'Supprimer définitivement cet abonné et ses données associées ?',
+                    {
+                        type: 'danger',
+                        title: 'Supprimer l’abonné',
+                        confirmText: 'Supprimer',
+                    }
+                );
+                if (!confirmed) return;
                 const result = await window.api.post(`/dashboard/newsletter/subscribers/${id}/delete`, {}, { toast: false });
                 if (!result.success) throw new Error(result.message || 'Impossible de supprimer cet abonné.');
                 window.Toaster?.success(result.message || 'Abonné supprimé.');
@@ -198,8 +229,16 @@ document.addEventListener('DOMContentLoaded', () => {
             remove.className = 'rounded-lg border border-red-300 px-3 py-2 text-sm text-red-700 dark:text-red-300';
             remove.textContent = 'Supprimer';
             remove.addEventListener('click', async () => {
-                if (!window.confirm(`Supprimer « ${category.name} » ? Les abonnés resteront sans catégorie.`)) return;
                 try {
+                    const confirmed = await confirmNewsletterAction(
+                        `Supprimer « ${category.name} » ? Les abonnés resteront sans catégorie.`,
+                        {
+                            type: 'danger',
+                            title: 'Supprimer la catégorie',
+                            confirmText: 'Supprimer',
+                        }
+                    );
+                    if (!confirmed) return;
                     const result = await window.api.post(`/dashboard/newsletter/categories/${category.id}/delete`, {}, { toast: false });
                     if (!result.success) throw new Error(result.message || 'Impossible de supprimer cette catégorie.');
                     window.Toaster?.success(result.message || 'Catégorie supprimée.');
