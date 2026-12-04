@@ -32,7 +32,7 @@ final class NewsletterController extends Controller
         if (!$this->state->isEnabled()) {
             throw new \Core\Exceptions\Http\NotFoundHttpException();
         }
-        return $this->view('newsletter::public.confirm', [
+        return $this->view('public.confirm', [
             'mode' => $request->query('mode', 'confirm'),
         ]);
     }
@@ -78,7 +78,7 @@ final class NewsletterController extends Controller
     public function dashboard(Request $request): Response
     {
         $this->requireAuthorized();
-        return $this->view('newsletter::dashboard.index', [
+        return $this->view('dashboard.index', [
             'subscribers_count' => Subscriber::query()->count(),
         ]);
     }
