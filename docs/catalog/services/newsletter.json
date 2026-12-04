@@ -5,7 +5,7 @@
   "description": "Gestion des abonnés et catégories Newsletter, activation immédiate après validation syntaxique, consentement, désinscription et messages de bienvenue.",
   "author": "nooreddinemaiza",
   "repository": "https://github.com/nooreddinemaiza/nm-framework-installable-services",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "framework": {
     "min_version": "3.0.1",
     "max_version": null
@@ -29,11 +29,11 @@
   },
   "package": {
     "type": "zip",
-    "url": "https://github.com/nooreddinemaiza/nm-framework-installable-services/releases/download/newsletter-v1.1.0/newsletter-1.1.0.zip",
-    "sha256": "b7f7ba87aff1236b30a8cd5f95b20a0f99b7acf8326ddddf3a2bfa2bdcf94394",
+    "url": "https://github.com/nooreddinemaiza/nm-framework-installable-services/releases/download/newsletter-v1.1.1/newsletter-1.1.1.zip",
+    "sha256": "e320e474b865c9dcc92f2403184aed998598956188461ebbf569dc90a6c804d0",
     "key_id": "hello-release-2026",
-    "signature": "Ol51SRWt+YvkzmdGUO7xk6xG4c5ROkFfGjNhvOavT5XXiSQBi+UpY33JW6ur5CLcnuoXs78Bw9ur6kPmKuIz4I/VwjMza3OoO/RUrW817+NmhOtpaoKv0iEvPgocd3HVBqOyld0/UE2lkJoy7Vn3FxHS2AzZSDVG7gbB7A+aJCeFx5EXnwBDFOwPsdcbry57QT0winwMZHBS9rCsY8FcEZbl7a++IWGYk9fVvPv06ugPvDLqrggbeqxcfzj/OxuctVNhJcCW+5LyT6PGum5QwuzGnNKJ7+S+1mZPkWJrm/Bz/sfeRUQasI8TC8H2aJgqpDHDe5TlNNXLhqsqIcu9PgFLuVrO2AKQb7c4oFsTZwAake1ZGynf3tBMGXc+zD5RuTDVges9xbwdu4wiBOfvu5AwPZGNEn2OyFOodPBz0KejNQYKTzBdKPba12EB7Vtz596VyJFBxR5P/Sl7tqUGtB+HdVoNlZwvgCYiH59j67NLtM2hyGiKIuJ+8Nrn8syu"
+    "signature": "rGpZxxi2DzgzxwVPcCzZ7flddL+KJTk4RzcIPhU6o9KYe2Qo61NvO74UU1aU6IaAG/ifOprbd0UtWnMN5PbbbcYbJ+GAAcmOo217wSEBKabbHTaWY4QAemF2+DeElrl3c6wwT55rXEYD0ZqjRS0h0/BwJ6EJBv9llkXuzRmYVxwogiI6N7itlZb88hppNjDv+FjyccVgiQqUsjSyWBfigBbxCLdSahHDqiPXuhhSZJja9tFNEh+AoRjymbSsmjvnWSZ063g4MWArz/xyJpCL95Mm473hzak5LT5OhwEZs0Q0SBEl8nX29BrvQ2QI0VgeQJ1MsvPFKg7sawCs7lfsDQnmcQjEBWuFX2GCQb9ouLDEeQhAq2ZebHiuh7SQGdjNHu3hD1rkGRHCF9mRX6hP4lIPBwhWD5DD+GlUP/ZUcsvUe5vc1KuM4r+hsRJFUFGkRBNp7wUwb7sEpFZybl65294YCRTiwkz8IGLXSpUHAyXfbYdR2Xk4e3XF3wbo+T6w"
   },
-  "published_at": "2026-12-04T22:39:32Z",
+  "published_at": "2026-12-04T23:01:50Z",
   "status": "stable"
 }
