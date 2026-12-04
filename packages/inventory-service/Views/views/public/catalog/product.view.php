@@ -120,6 +120,13 @@ $seoJson = json_encode($seoSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICO
 <?php if (($quote_requests_enabled ?? false) === true): ?>
 @cdn('scripts', '/dashboard/service-assets/quotes/quote-request.js')
 <?php endif; ?>
+<?php
+$newsletterCatalogSection = '';
+if (app()->has(\Core\Services\Registry\IndependentServiceManager::class)
+    && app()->get(\Core\Services\Registry\IndependentServiceManager::class)->isEnabled('newsletter')) {
+    $newsletterCatalogSection = app()->get(\NM\Services\Newsletter\Services\NewsletterPublicSection::class)->render('catalog');
+}
+?>
 
 @section('content')
 <?php
@@ -492,6 +499,7 @@ $renderMedia = static function (array $item, string $fallbackAlt, bool $eager) u
                 <?php endif; ?>
             </section>
         <?php endforeach; ?>
+        <?= $newsletterCatalogSection ?>
     </div>
 
     <div data-share-feedback role="status" aria-live="polite"
