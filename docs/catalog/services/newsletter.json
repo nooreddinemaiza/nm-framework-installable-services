@@ -2,10 +2,10 @@
   "manifest_version": 1,
   "id": "newsletter",
   "name": "Newsletter",
-  "description": "Gestion des abonnés et catégories Newsletter, activation immédiate après validation syntaxique, consentement, désinscription et messages de bienvenue.",
+  "description": "Gestion des abonnés, catégories, envois ciblés, statistiques et désinscription Newsletter.",
   "author": "nooreddinemaiza",
   "repository": "https://github.com/nooreddinemaiza/nm-framework-installable-services",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "framework": {
     "min_version": "3.0.1",
     "max_version": null
@@ -29,11 +29,11 @@
   },
   "package": {
     "type": "zip",
-    "url": "https://github.com/nooreddinemaiza/nm-framework-installable-services/releases/download/newsletter-v1.1.1/newsletter-1.1.1.zip",
-    "sha256": "e320e474b865c9dcc92f2403184aed998598956188461ebbf569dc90a6c804d0",
+    "url": "https://github.com/nooreddinemaiza/nm-framework-installable-services/releases/download/newsletter-v1.1.2/newsletter-1.1.2.zip",
+    "sha256": "9b093e19a8934c1debbdc999806e3100dc921b235ca1daef2ea4f83887968853",
     "key_id": "hello-release-2026",
-    "signature": "rGpZxxi2DzgzxwVPcCzZ7flddL+KJTk4RzcIPhU6o9KYe2Qo61NvO74UU1aU6IaAG/ifOprbd0UtWnMN5PbbbcYbJ+GAAcmOo217wSEBKabbHTaWY4QAemF2+DeElrl3c6wwT55rXEYD0ZqjRS0h0/BwJ6EJBv9llkXuzRmYVxwogiI6N7itlZb88hppNjDv+FjyccVgiQqUsjSyWBfigBbxCLdSahHDqiPXuhhSZJja9tFNEh+AoRjymbSsmjvnWSZ063g4MWArz/xyJpCL95Mm473hzak5LT5OhwEZs0Q0SBEl8nX29BrvQ2QI0VgeQJ1MsvPFKg7sawCs7lfsDQnmcQjEBWuFX2GCQb9ouLDEeQhAq2ZebHiuh7SQGdjNHu3hD1rkGRHCF9mRX6hP4lIPBwhWD5DD+GlUP/ZUcsvUe5vc1KuM4r+hsRJFUFGkRBNp7wUwb7sEpFZybl65294YCRTiwkz8IGLXSpUHAyXfbYdR2Xk4e3XF3wbo+T6w"
+    "signature": "Bhb5h0cHJX+Adcq2cpwiUq1mWhXAyfNk8UAPPSJL/JhsYw4Ef4267S4wzyt3/I5qroxrNJN4eR0ZYrjoZSio4XNRruhRQrexVOhqV6b44ORrc5UhvGA578hZnZvVwmQmEZTuNHFxG604bbXi6J51/Fh/q3n0lPxc0BKIex6H6Ojq/MX60msJasTl4aB6qTYnbbXwlEOvoPC9tvLLW6UNaml53fk2acssPTawiEzoe9zuxInfqgPLEEyqLADoy2V0t/uFz/DRFIYrtuozuBfkNXoP+lAdBMbbO6ZWZBsTa+OgcJsMEit4w9pTepoWukK0JezNUNhONQuC2AQetELWTkJeWY35KMvv5wo5IYayfC2kMFxjrv2alZ6k2bQKS6VKqQYNiUMApx1gRH89t9A531VOegtcrq1HE5jfLegOGD0xmKUERRD+LB1GVyFHFOxQ8VqZgFPYXNbAL3Ssx9jYnUzY0ruh59VxGMPSg6xZ9fQV/XW0PGIgSSC47UU7f5Pk"
   },
-  "published_at": "2026-12-04T23:01:50Z",
+  "published_at": "2026-12-04T23:51:32Z",
   "status": "stable"
 }
