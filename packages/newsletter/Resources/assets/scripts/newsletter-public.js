@@ -10,11 +10,13 @@ document.addEventListener('DOMContentLoaded', async () => {
                     { name: 'consent', label: 'J’accepte de recevoir la newsletter', type: 'checkbox', required: true },
                     { name: 'website', label: '', type: 'text', hidden: true },
                 ],
-                onSubmit: async (values) => {
-                    const response = await window.api.post('/api/newsletter/subscribe', values, { toast: false });
-                    if (!response.success) throw new Error('Adresse ou consentement invalide.');
-                    window.Toaster?.success(response.message);
-                    return true;
+                onSubmit: async (values, form) => {
+                    await window.api.post('/api/newsletter/subscribe', values, {
+                        toast: {
+                            success: (response) => response.message,
+                        },
+                    });
+                    form.close();
                 },
             });
         });
