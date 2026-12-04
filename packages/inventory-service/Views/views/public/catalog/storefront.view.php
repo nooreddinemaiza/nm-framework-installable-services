@@ -70,6 +70,13 @@ $pageTitle = $selectedCategory !== null
 @og('title', $pageTitle)
 @og('description', 'Parcourez les produits et services, recherchez un article et filtrez par catégorie ou par marque.')
 
+<?php
+$newsletterCatalogSection = '';
+if (app()->has(\Core\Services\Registry\IndependentServiceManager::class)
+    && app()->get(\Core\Services\Registry\IndependentServiceManager::class)->isEnabled('newsletter')) {
+    $newsletterCatalogSection = app()->get(\NM\Services\Newsletter\Services\NewsletterPublicSection::class)->render('catalog');
+}
+?>
 @section('content')
 @cdn('scripts', '/dashboard/service-assets/inventory-service/product-modal.js')
 @cdn('scripts', '/dashboard/service-assets/inventory-service/storefront-search.js')
@@ -167,6 +174,7 @@ $pageTitle = $selectedCategory !== null
                 'storefront_listing' => $listing,
             ])
         </div>
+        <?= $newsletterCatalogSection ?>
     </div>
 </main>
 <footer class="shelf border-t-2 border-[#10302c]/20 bg-[#cfe8dc] text-[#10302c] dark:border-[#cfe8dc]/20 dark:bg-[#0c1c1a] dark:text-[#cfe8dc]">
