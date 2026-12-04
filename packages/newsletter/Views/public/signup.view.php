@@ -1,5 +1,6 @@
 <meta name="referrer" content="no-referrer">
 @meta('csrf_token', $csrf_token ?? '')
+@script('js', 'Toaster.js')
 @script('js', 'api-client.js')
 @cdn('scripts', '/dashboard/assets/scripts/form.js')
 <section data-newsletter-signup aria-label="Newsletter">
