@@ -22,11 +22,6 @@
             </fieldset>
             <div class="grid gap-4 sm:grid-cols-2">
                 <label class="grid gap-1 text-sm font-semibold">
-                    <span>Expiration confirmation (heures)</span>
-                    <input type="number" name="confirmation_ttl_hours" min="1" max="168" required
-                        class="rounded-lg border border-slate-300 px-3 py-2 dark:border-slate-700 dark:bg-slate-950">
-                </label>
-                <label class="grid gap-1 text-sm font-semibold">
                     <span>Expiration désinscription (heures)</span>
                     <input type="number" name="unsubscribe_ttl_hours" min="24" max="8760" required
                         class="rounded-lg border border-slate-300 px-3 py-2 dark:border-slate-700 dark:bg-slate-950">
