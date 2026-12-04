@@ -22,6 +22,9 @@ $menu = 'flex w-full items-center rounded px-3 py-2 text-left text-sm text-slate
         </div>
         <div class="flex flex-wrap items-center gap-2">
             <p class="mr-2 text-sm text-slate-500"><strong class="tabular-nums text-slate-900 dark:text-white" x-text="$store.newsletter.totalItems"><?= (int) ($subscribers_count ?? 0) ?></strong> abonné(s)</p>
+            <button type="button" data-newsletter-create class="<?= $button ?>">Nouveau</button>
+            <button type="button" data-newsletter-thanks class="<?= $button ?>">Remercier les nouveaux</button>
+            <button type="button" class="<?= $button ?>" @click="$store.newsletterStats.show()">Statistiques</button>
             <button type="button" data-newsletter-categories class="<?= $button ?>">Catégories</button>
             <button type="button" data-newsletter-config class="<?= $button ?>">Configuration</button>
         </div>
@@ -67,7 +70,7 @@ $menu = 'flex w-full items-center rounded px-3 py-2 text-left text-sm text-slate
             <x-slot:bulk>
                 <span><strong x-text="selectedCount"></strong> sélectionné(s)</span>
                 <button type="button" class="rounded-lg border border-slate-300 px-3 py-2 text-sm"
-                    @click="$store.newsletter.bulk('notify', selectedRows.map(row => row.id))">Envoyer un remerciement</button>
+                    @click="$store.newsletter.bulk('thank-selected', selectedRows.map(row => row.id))">Remercier la sélection</button>
                 <select x-model="$store.newsletter.bulkCategoryId" aria-label="Catégorie à attribuer"
                     class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900">
                     <option value="">Choisir une catégorie</option>
@@ -99,8 +102,6 @@ $menu = 'flex w-full items-center rounded px-3 py-2 text-left text-sm text-slate
             </x-slot:cell-category>
             <x-slot:cell-actions>
                 <x-action-menu>
-                    <button type="button" role="menuitem" class="<?= $menu ?>"
-                        @click="$store.newsletter.notify(row.id)">Envoyer un remerciement</button>
                     <template x-for="category in $store.newsletter.categories" :key="category.id">
                         <button type="button" role="menuitem" class="<?= $menu ?>"
                             @click="$store.newsletter.assign(row.id, category.id)"
@@ -115,6 +116,74 @@ $menu = 'flex w-full items-center rounded px-3 py-2 text-left text-sm text-slate
             </x-slot:cell-actions>
         </x-table>
     </section>
+
+    <x-modal id="newsletter-statistics" title="Statistiques des abonnés" size="xl"
+        store="newsletterStats" open="open">
+        <div class="space-y-6 p-1">
+            <div class="flex flex-wrap items-end gap-3">
+                <label class="text-sm font-medium text-slate-700 dark:text-slate-300">
+                    Du
+                    <input type="date" x-model="$store.newsletterStats.dateFrom"
+                        class="mt-1 block min-h-10 rounded-lg border border-slate-300 bg-white px-3 dark:border-slate-700 dark:bg-slate-950">
+                </label>
+                <label class="text-sm font-medium text-slate-700 dark:text-slate-300">
+                    Au
+                    <input type="date" x-model="$store.newsletterStats.dateTo"
+                        class="mt-1 block min-h-10 rounded-lg border border-slate-300 bg-white px-3 dark:border-slate-700 dark:bg-slate-950">
+                </label>
+                <button type="button" class="<?= $button ?>" @click="$store.newsletterStats.refresh()"
+                    :disabled="$store.newsletterStats.loading">
+                    <span x-text="$store.newsletterStats.loading ? 'Actualisation…' : 'Actualiser'"></span>
+                </button>
+            </div>
+
+            <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4" aria-live="polite">
+                <article class="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950">
+                    <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Abonnés actifs</p>
+                    <p class="mt-2 text-2xl font-semibold tabular-nums" x-text="$store.newsletterStats.summary.active"></p>
+                </article>
+                <article class="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950">
+                    <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Désinscrits au total</p>
+                    <p class="mt-2 text-2xl font-semibold tabular-nums" x-text="$store.newsletterStats.summary.unsubscribed"></p>
+                </article>
+                <article class="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950">
+                    <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Nouveaux sur la période</p>
+                    <p class="mt-2 text-2xl font-semibold tabular-nums text-teal-700 dark:text-teal-300" x-text="$store.newsletterStats.summary.new_in_period"></p>
+                </article>
+                <article class="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950">
+                    <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Désinscriptions sur la période</p>
+                    <p class="mt-2 text-2xl font-semibold tabular-nums text-rose-700 dark:text-rose-300" x-text="$store.newsletterStats.summary.unsubscribed_in_period"></p>
+                </article>
+            </div>
+
+            <section class="rounded-2xl border border-slate-200 p-4 dark:border-slate-800"
+                aria-label="Évolution quotidienne des abonnés">
+                <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
+                    <h3 class="font-semibold text-slate-900 dark:text-white">Évolution quotidienne</h3>
+                    <div class="flex gap-4 text-xs text-slate-600 dark:text-slate-400">
+                        <span class="inline-flex items-center gap-2"><i class="h-2.5 w-2.5 rounded-full bg-teal-600"></i>Nouveaux abonnés</span>
+                        <span class="inline-flex items-center gap-2"><i class="h-2.5 w-2.5 rounded-full bg-rose-500"></i>Désinscriptions</span>
+                    </div>
+                </div>
+                <div class="overflow-x-auto">
+                    <svg viewBox="0 0 720 260" class="min-w-[34rem] w-full" role="img"
+                        aria-label="Graphique des nouveaux abonnements et désinscriptions">
+                        <path d="M20 40 H700 M20 100 H700 M20 160 H700 M20 220 H700"
+                            fill="none" stroke="currentColor" stroke-opacity=".12" stroke-dasharray="4 5"></path>
+                        <path :d="$store.newsletterStats.chartPath('new')" fill="none" stroke="#0f766e" stroke-width="3"
+                            stroke-linecap="round" stroke-linejoin="round"></path>
+                        <path :d="$store.newsletterStats.chartPath('unsubscribed')" fill="none" stroke="#e11d48" stroke-width="3"
+                            stroke-linecap="round" stroke-linejoin="round"></path>
+                    </svg>
+                </div>
+                <p class="mt-2 text-center text-xs text-slate-500">
+                    <span x-text="$store.newsletterStats.dateFrom"></span>
+                    <span aria-hidden="true"> — </span>
+                    <span x-text="$store.newsletterStats.dateTo"></span>
+                </p>
+            </section>
+        </div>
+    </x-modal>
 
     <dialog data-newsletter-categories-dialog aria-labelledby="newsletter-categories-title"
         class="m-auto max-h-[85vh] w-[calc(100%-2rem)] max-w-xl overflow-y-auto rounded-2xl bg-white p-0 text-slate-900 shadow-2xl backdrop:bg-slate-950/60 dark:bg-slate-900 dark:text-slate-100">
