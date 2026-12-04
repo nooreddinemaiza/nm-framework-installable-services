@@ -5,7 +5,7 @@
   "description": "Gestion sécurisée des abonnements, du double opt-in, des désinscriptions et des envois de newsletter.",
   "author": "nooreddinemaiza",
   "repository": "https://github.com/nooreddinemaiza/nm-framework-installable-services",
-  "version": "1.0.6",
+  "version": "1.0.7",
   "framework": {
     "min_version": "3.0.1",
     "max_version": null
@@ -29,11 +29,11 @@
   },
   "package": {
     "type": "zip",
-    "url": "https://github.com/nooreddinemaiza/nm-framework-installable-services/releases/download/newsletter-v1.0.6/newsletter-1.0.6.zip",
-    "sha256": "6f51cc10d663574318a19940e9b53edaaeb8196b7d2f88852fc248ab20809ed7",
+    "url": "https://github.com/nooreddinemaiza/nm-framework-installable-services/releases/download/newsletter-v1.0.7/newsletter-1.0.7.zip",
+    "sha256": "233e36a1c6e200f66599642d430c283ad5f8509478768a48cdeb710dffc02995",
     "key_id": "hello-release-2026",
-    "signature": "tw1V+b5IucZ+AnPf/YnCve+hxGMApyWsyiGlve1p17/I5XsuNp/mdENGCpPLoxE/mZ23Vg9tq3N7JFkLX5THf16KZSeiPNyTQFJf13B1ihlPyLKGVl525JyYfTrlFvmot1GVmnwgMjAEWNSmrPXf6+tZRR6wrF7S1wwVIwdyQnqx3s+aCKcqiL+IwISh7jFmL44gvMnzCZEuotB+Z8U3SSf2LM11EqqnA7c1K0NuMCzDHyc67n2M4uaOs7hKVFyNAvrM6hglv5dwMjGfdxFf+P9DZcKZHmL/xhf4x9l3GRMaoDdNJ7QF0Jir7A9d5j6sC4v8Fhn6Huq43nQPtpaxnVSEVNFa5aMGF7LWD56YJJ4Vs/YrTCku2zqyLBLfvwoq3RGG+Rp9aL6Rq6yLiPKZTadRGs+nOPze21AT7fTiIf4F+aHucObcbZflqrjGdd8E4dDf8Ako6ndHxZDlFlqQUIG57g5E82OH/v91M9U3YJyTgaENscGpiW6gtk39OveZ"
+    "signature": "O8AyHEBmzTwc3ckEP2v3hBYWvpjNvNL5Jyx9OUqSQ8lhFQtXISugWWh/atSRXpnzt/03I2CFI7wgBRdYw3TMRv+OjIoJQbUieSQttRXhpNXzQmjrUn4t3Cs4whi6DBG4S77DqbnxzUJ3ZDzdCFSI4Kz+GUpVaPlJvmr7HQuQWKONfBemHBwp5Qk2XSzHXnCf3/DpB7/S6WrB0R+1TECDwC92YUkDzJIHkQGr8ZxVJuOuR5DNVGYZfTzeK23+eOa4zF0yQiW7D7GnpmMpJuXDzWDSHqRSVyKx88eYLxZEg5PxM1peWGOTSVS05r9c3jFu9Lrl3ijPUAsjrnzzDlDSFgTzseHJKS+7a3DoF+qIcVPKwjEH9392N0bbFHdOty2X9tjKRUp5W/stCg8aF33xyUZjAsdJud0mqp+OoXqND1epGCricjKaRMCfhLzENv6xhzdvJYg96YyDJJbRJI13HenjIKEw7FbZQOs5fvqPO7c++ovYOfKwSAELHYuojoaS"
   },
-  "published_at": "2026-12-04T19:23:45Z",
+  "published_at": "2026-12-04T19:35:58Z",
   "status": "stable"
 }
