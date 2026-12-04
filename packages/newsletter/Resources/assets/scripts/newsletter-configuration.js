@@ -15,7 +15,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!response.success) return;
             const values = response.data.values || {};
             const pages = response.data.pages || {};
-            for (const name of ['confirmation_ttl_hours', 'unsubscribe_ttl_hours', 'ip_limit_per_hour', 'email_limit_per_hour']) {
+            for (const name of ['unsubscribe_ttl_hours', 'ip_limit_per_hour', 'email_limit_per_hour']) {
                 const input = form.elements.namedItem(name);
                 if (input) input.value = values[name] ?? '';
             }
@@ -56,7 +56,6 @@ document.addEventListener('DOMContentLoaded', () => {
             const data = new FormData(form);
             const payload = {
                 pages: data.getAll('pages').filter((value) => value !== ''),
-                confirmation_ttl_hours: Number(data.get('confirmation_ttl_hours')),
                 unsubscribe_ttl_hours: Number(data.get('unsubscribe_ttl_hours')),
                 ip_limit_per_hour: Number(data.get('ip_limit_per_hour')),
                 email_limit_per_hour: Number(data.get('email_limit_per_hour')),
@@ -88,7 +87,6 @@ document.addEventListener('DOMContentLoaded', () => {
                     { name: 'pages', label: 'Pages', type: 'checkbox', options: Object.entries(pages).map(([value, page]) => ({
                         value, label: page.label, disabled: !page.available,
                     })) },
-                    { name: 'confirmation_ttl_hours', label: 'Expiration confirmation (heures)', type: 'number', required: true, min: 1, max: 168 },
                     { name: 'unsubscribe_ttl_hours', label: 'Expiration désinscription (heures)', type: 'number', required: true, min: 24, max: 8760 },
                     { name: 'ip_limit_per_hour', label: 'Limite par IP / heure', type: 'number', required: true, min: 1, max: 100 },
                     { name: 'email_limit_per_hour', label: 'Limite par adresse / heure', type: 'number', required: true, min: 1, max: 100 },
