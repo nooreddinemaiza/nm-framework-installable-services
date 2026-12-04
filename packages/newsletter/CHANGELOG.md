@@ -1,5 +1,13 @@
 # Journal des modifications
 
+## 1.0.6 — 2026-12-04
+
+- Intégration effective dans la navigation dashboard, l’accueil et les pages catalogue.
+
+## 1.0.5 — 2026-12-04
+
+- Branchement de la section publique et ajout de la navigation du tableau de bord.
+
 ## 1.0.4 — 2026-12-03
 
 - Correction du binding du service email intégré via App\\Services\\Mail.
