@@ -587,7 +587,8 @@ final class CatalogController extends Controller
         if ($product === null) {
             throw new \Core\Exceptions\Http\NotFoundHttpException();
         }
-        $product['description'] = RichTextSanitizer::sanitize((string) ($product['description'] ?? ''));
+        $sanitizedDescription = RichTextSanitizer::sanitize((string) ($product['description'] ?? ''));
+        $product['description'] = $sanitizedDescription;
         if ($request->getMethod() === 'GET') {
             $this->recordPublicVisit(
                 ($product['kind'] ?? '') === 'service' ? 'service' : 'product',
@@ -610,6 +611,7 @@ final class CatalogController extends Controller
         return $publicViews->render('public.catalog.product', [
             'title' => (string) $product['name'],
             'product' => $product,
+            'sanitized_description_html' => $sanitizedDescription,
             'cart_enabled' => (bool) NavbarFactory::publicNavbar()['cart_enabled'],
             'quote_requests_enabled' => $this->quoteRequestsEnabled(),
             'discount_result' => $discountResult,
