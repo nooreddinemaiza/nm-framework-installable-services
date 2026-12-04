@@ -108,6 +108,10 @@ document.addEventListener('alpine:init', () => {
 
         async bulk(action, ids) {
             if (!Array.isArray(ids) || ids.length === 0) return;
+            if (action === 'thank-selected') {
+                this.openComposer('thanks', 'selected', ids);
+                return;
+            }
             if (action === 'categorize' && !this.bulkCategoryId) {
                 window.Toaster?.warning('Choisissez une catégorie.');
                 return;
@@ -133,14 +137,101 @@ document.addEventListener('alpine:init', () => {
             }
         },
 
-        async notify(id) {
-            try {
-                const result = await window.api.post(`/dashboard/newsletter/subscribers/${id}/notify`, {}, { toast: false });
-                if (!result.success) throw new Error(result.message || 'Le message n’a pas pu être envoyé.');
-                window.Toaster?.success(result.message || 'Message de remerciement envoyé.');
-            } catch (error) {
-                window.Toaster?.warning(error.message || 'Le message n’a pas pu être envoyé.');
+        openComposer(kind = 'message', target = null, ids = []) {
+            if (!window.Form || !window.api) {
+                window.Toaster?.warning('Le formulaire d’envoi est indisponible.');
+                return;
             }
+            const selectedIds = Array.isArray(ids) ? [...new Set(ids.map(Number).filter(Number.isInteger))] : [];
+            const initialTarget = target || (selectedIds.length ? 'selected' : 'period');
+            if (initialTarget === 'selected' && selectedIds.length === 0) {
+                window.Toaster?.warning('Sélectionnez au moins un abonné.');
+                return;
+            }
+            const today = new Date().toISOString().slice(0, 10);
+            const from = new Date(Date.now() - 29 * 86400000).toISOString().slice(0, 10);
+            const isThanks = kind === 'thanks';
+            const fields = [
+                { name: 'target', label: 'Destinataires', type: 'select', required: true, options: [
+                    { value: 'selected', label: 'Abonnés sélectionnés' },
+                    { value: 'period', label: 'Abonnés inscrits pendant une période' },
+                ] },
+                { name: 'date_from', label: 'Inscrits depuis le', type: 'date', required: true, showIf: { field: 'target', eq: 'period' } },
+                { name: 'date_to', label: 'Jusqu’au', type: 'date', required: true, showIf: { field: 'target', eq: 'period' } },
+                { name: 'subject', label: 'Objet', type: 'text', required: true, maxLength: 190, fullWidth: true },
+                {
+                    name: 'body',
+                    label: 'Contenu du message',
+                    type: 'richtext',
+                    required: true,
+                    minHeight: 300,
+                    maxLength: 50000,
+                    fullWidth: true,
+                },
+            ];
+            window.Form.open({
+                variant: 'new',
+                title: isThanks ? 'Remercier les abonnés' : 'Nouvel envoi',
+                confirmText: 'Envoyer',
+                cancelText: 'Annuler',
+                size: '4xl',
+                closeOnEsc: false,
+                values: {
+                    target: initialTarget,
+                    date_from: from,
+                    date_to: today,
+                    subject: isThanks ? 'Merci pour votre abonnement' : '',
+                    body: isThanks
+                        ? '<p>Bonjour,</p><p>Merci pour votre abonnement à notre newsletter. Nous sommes heureux de vous compter parmi nos abonnés.</p><p>À très bientôt !</p>'
+                        : '',
+                },
+                fields,
+                onSubmit: async (values, form) => {
+                    const payload = {
+                        target: values.target,
+                        date_from: values.date_from,
+                        date_to: values.date_to,
+                        subject: values.subject,
+                        body: values.body,
+                    };
+                    if (values.target === 'selected') payload.ids = selectedIds;
+                    const result = await window.api.post('/dashboard/newsletter/subscribers/send', payload, { toast: false });
+                    if (!result.success) throw new Error(result.message || 'Le message n’a pas pu être envoyé.');
+                    window.Toaster?.success(result.message || 'Message envoyé.');
+                    form.close();
+                    await this.refresh();
+                    Alpine.store('tables')?.get('newsletter-subscribers-table')?.clearSelection();
+                },
+            }).catch((error) => {
+                window.Toaster?.warning(error.message || 'Le formulaire d’envoi est indisponible.');
+            });
+        },
+
+        async createSubscriber() {
+            if (!window.Form || !window.api) {
+                window.Toaster?.warning('Le formulaire d’abonné est indisponible.');
+                return;
+            }
+            await window.Form.open({
+                variant: 'new',
+                title: 'Ajouter un abonné',
+                confirmText: 'Ajouter',
+                cancelText: 'Annuler',
+                fields: [
+                    { name: 'email', label: 'Adresse e-mail', type: 'email', required: true, maxLength: 254, fullWidth: true },
+                    { name: 'first_name', label: 'Prénom', type: 'text', maxLength: 80, fullWidth: true },
+                    { name: 'consent', label: 'La personne a consenti à recevoir la newsletter', type: 'checkbox', required: true, fullWidth: true },
+                ],
+                onSubmit: async (values, form) => {
+                    const result = await window.api.post('/dashboard/newsletter/subscribers', values, { toast: false });
+                    if (!result.success) throw new Error(result.message || 'Impossible d’ajouter cet abonné.');
+                    window.Toaster?.success(result.message || 'Abonné ajouté.');
+                    form.close();
+                    await this.refresh();
+                },
+            }).catch((error) => {
+                window.Toaster?.warning(error.message || 'Impossible d’ouvrir le formulaire.');
+            });
         },
 
         async assign(id, categoryId) {
@@ -191,6 +282,53 @@ document.addEventListener('alpine:init', () => {
 
     Alpine.store('newsletter').loadCategories().catch((error) => {
         window.Toaster?.warning(error.message || 'Impossible de charger les catégories.');
+    });
+
+    Alpine.store('newsletterStats', {
+        open: false,
+        loading: false,
+        dateFrom: new Date(Date.now() - 29 * 86400000).toISOString().slice(0, 10),
+        dateTo: new Date().toISOString().slice(0, 10),
+        summary: { active: 0, unsubscribed: 0, new_in_period: 0, unsubscribed_in_period: 0 },
+        daily: [],
+
+        async show() {
+            this.open = true;
+            await this.refresh();
+        },
+
+        async refresh() {
+            this.loading = true;
+            try {
+                const result = await window.api.get('/dashboard/newsletter/statistics', {
+                    params: { date_from: this.dateFrom, date_to: this.dateTo },
+                    toast: false,
+                });
+                if (!result.success || !result.data) {
+                    throw new Error(result.message || 'Impossible de charger les statistiques.');
+                }
+                this.summary = result.data.summary;
+                this.daily = result.data.daily;
+            } catch (error) {
+                window.Toaster?.warning(error.message || 'Impossible de charger les statistiques.');
+            } finally {
+                this.loading = false;
+            }
+        },
+
+        chartPath(key) {
+            if (!this.daily.length) return '';
+            const values = this.daily.map((day) => Number(day[key] || 0));
+            const max = Math.max(1, ...this.daily.flatMap((day) => [
+                Number(day.new || 0),
+                Number(day.unsubscribed || 0),
+            ]));
+            return values.map((value, index) => {
+                const x = values.length === 1 ? 360 : 20 + (index * 680 / (values.length - 1));
+                const y = 220 - (value / max * 180);
+                return `${index === 0 ? 'M' : 'L'} ${x.toFixed(1)} ${y.toFixed(1)}`;
+            }).join(' ');
+        },
     });
 });
 
@@ -290,20 +428,13 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 document.addEventListener('DOMContentLoaded', () => {
-    document.querySelector('[data-newsletter-send]')?.addEventListener('click', async () => {
-        if (!window.Form || !window.api) return;
-        await window.Form.new({
-            title: 'Nouvel envoi',
-            fields: [
-                { name: 'subject', label: 'Objet', type: 'text', required: true, maxLength: 190 },
-                { name: 'body', label: 'Contenu', type: 'textarea', required: true, rows: 10, maxLength: 50000 },
-            ],
-            onSubmit: async (values, form) => {
-                const result = await window.api.post('/dashboard/newsletter/sends', values, { toast: false });
-                if (!result.success) throw new Error(result.message || 'Impossible de préparer l’envoi.');
-                window.Toaster?.success(result.message || 'Envoi préparé.');
-                form.close();
-            },
-        });
+    document.querySelectorAll('[data-newsletter-send]').forEach((button) => {
+        button.addEventListener('click', () => Alpine.store('newsletter').openComposer());
+    });
+    document.querySelector('[data-newsletter-thanks]')?.addEventListener('click', () => {
+        Alpine.store('newsletter').openComposer('thanks', 'period');
+    });
+    document.querySelector('[data-newsletter-create]')?.addEventListener('click', () => {
+        Alpine.store('newsletter').createSubscriber();
     });
 });
