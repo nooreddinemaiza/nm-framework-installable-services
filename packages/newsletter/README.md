@@ -1,6 +1,6 @@
 # Newsletter
 
-Version du paquet : `1.1.0`.
+Version du paquet : `1.1.1`.
 
 Service installable de gestion des inscriptions à une newsletter avec
 activation immédiate après validation syntaxique de l’adresse, consentement,
