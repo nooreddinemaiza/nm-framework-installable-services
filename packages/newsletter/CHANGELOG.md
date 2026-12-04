@@ -1,5 +1,10 @@
 # Journal des modifications
 
+## 1.1.2 — 2026-12-05
+
+- Ajoute l’ajout manuel d’abonnés, les envois globaux avec contenu riche et ciblage par sélection ou période, ainsi que les statistiques avec graphiques.
+- Utilise l’adresse du compte SMTP configuré comme expéditeur Newsletter et journalise les erreurs réelles d’envoi.
+
 ## 1.1.1 — 2026-12-04
 
 - Remplace les confirmations natives du dashboard par Toaster.confirm.
