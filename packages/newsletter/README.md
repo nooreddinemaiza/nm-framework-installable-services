@@ -1,10 +1,11 @@
 # Newsletter
 
-Version du paquet : `1.0.9`.
+Version du paquet : `1.1.0`.
 
-Service installable de gestion des inscriptions à une newsletter avec double
-opt-in, consentement, jetons hachés, limitation de débit, journalisation,
-interface publique et administration.
+Service installable de gestion des inscriptions à une newsletter avec
+activation immédiate après validation syntaxique de l’adresse, consentement,
+jetons hachés, limitation de débit, journalisation, interface publique et
+administration.
 
 ## Dépendances
 
@@ -21,11 +22,17 @@ restent dans ce paquet. Aucune requête SQL directe n'est utilisée : les modèl
 - `/api/newsletter/*` : API JavaScript des actions publiques.
 - `/dashboard/newsletter` : administration des abonnés et des envois.
 
-Le tableau de bord Newsletter utilise le layout standard du framework, affiche
-les adresses et statuts enregistrés, et indique explicitement les erreurs de
-chargement ou d’envoi. Une inscription reste en attente jusqu’à confirmation;
-si l’envoi échoue, la demande reste visible comme « En attente » et une nouvelle
-tentative peut renvoyer le lien de confirmation.
+Le tableau de bord utilise `x-table` avec actualisation, recherche, tri par
+identifiant/nom/date, filtres par statut et catégorie, sélection et actions
+individuelles ou groupées. Les catégories sont personnalisables. L’inscription
+active immédiatement les adresses syntaxiquement valides; le message public
+reste un simple remerciement. Le message de bienvenue est envoyé au mieux et
+son échec ne bloque pas l’inscription. La validation syntaxique ne garantit pas
+que la boîte existe ou qu’elle peut recevoir des messages.
+
+Les actions groupées permettent d’envoyer un remerciement, de désactiver ou de
+supprimer des abonnés, ou de leur attribuer une catégorie. La notification
+d’administration est limitée au message de bienvenue.
 
 Les jetons ne sont jamais transmis dans une URL publique de requête. Ils sont
 placés dans le fragment d'un lien et envoyés uniquement dans le corps JSON de
