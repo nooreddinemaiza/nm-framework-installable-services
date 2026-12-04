@@ -124,7 +124,9 @@ $seoJson = json_encode($seoSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICO
 @section('content')
 <?php
 $escape = static fn(mixed $value): string => htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-$description = trim((string) ($product['description'] ?? ''));
+$description = is_string($sanitized_description_html ?? null)
+    ? trim($sanitized_description_html)
+    : htmlspecialchars((string) ($product['description'] ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 $media = array_values($product_media ?? []);
 $isService = ($product['kind'] ?? '') === 'service';
 $kindLabel = $isService ? 'Service' : 'Produit';
