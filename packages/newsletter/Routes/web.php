@@ -54,12 +54,28 @@ $router->prefix('dashboard/newsletter')
     ->group(function (Router $router) use ($resolveController): void {
         $router->get('', fn(Request $request): Response => $resolveController()->dashboard($request));
         $router->get('/data', fn(Request $request): Response => $resolveController()->data($request));
+        $router->get('/categories', fn(): Response => $resolveController()->categories());
+        $router->middleware(CsrfMiddleware::class)->post('/categories', fn(Request $request): Response =>
+            $resolveController()->saveCategory($request)
+        );
+        $router->middleware(CsrfMiddleware::class)->post('/categories/{id}/delete', fn(Request $request, string $id): Response =>
+            $resolveController()->deleteCategory($id)
+        );
+        $router->middleware(CsrfMiddleware::class)->post('/subscribers/bulk', fn(Request $request): Response =>
+            $resolveController()->bulkAction($request)
+        );
         $router->get('/configuration', fn(): Response => $resolveController()->configurationData());
         $router->middleware(CsrfMiddleware::class)->post('/configuration', fn(Request $request): Response =>
             $resolveController()->configuration($request)
         );
         $router->middleware(CsrfMiddleware::class)->post('/subscribers/{id}/deactivate', fn(Request $request, string $id): Response =>
             $resolveController()->deactivateSubscriber($request, $id)
+        );
+        $router->middleware(CsrfMiddleware::class)->post('/subscribers/{id}/notify', fn(Request $request, string $id): Response =>
+            $resolveController()->notifySubscriber($id)
+        );
+        $router->middleware(CsrfMiddleware::class)->post('/subscribers/{id}/delete', fn(Request $request, string $id): Response =>
+            $resolveController()->deleteSubscriber($id)
         );
         $router->middleware(CsrfMiddleware::class)->post('/sends', fn(Request $request): Response =>
             $resolveController()->createSend($request)
