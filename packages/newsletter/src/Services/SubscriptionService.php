@@ -6,6 +6,7 @@ namespace NM\Services\Newsletter\Services;
 
 use Core\Mail\MailerInterface;
 use Core\Mail\MailFactory;
+use App\Services\Mail;
 use NM\Services\Newsletter\Models\Event;
 use NM\Services\Newsletter\Models\Subscriber;
 use NM\Services\Newsletter\Models\Token;
@@ -89,11 +90,26 @@ final class SubscriptionService
             return false;
         }
 
-        $email = (string) $subscriber->getAttribute('email');
-        if (!$this->validEmail($email)) {
-            return false;
-        }
-        if (method_exists($this->mailer, 'isEnabled') && !$this->mailer->isEnabled()) {
+        $name = trim((string) ($subscriber->getAttribute('first_name') ?? ''));
+        $greeting = $name !== '' ? 'Bonjour ' . htmlspecialchars($name, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . ',' : 'Bonjour,';
+
+        return $this->sendCampaignMessage(
+            $subscriber,
+            'Merci pour votre abonnement',
+            '<p>' . $greeting . '</p><p>Merci pour votre abonnement à notre newsletter. '
+                . 'Vous recevrez bientôt nos actualités.</p>',
+            'welcome_email'
+        );
+    }
+
+    public function sendCampaignMessage(
+        Subscriber $subscriber,
+        string $subject,
+        string $html,
+        string $eventPrefix = 'campaign_email'
+    ): bool {
+        $email = trim((string) $subscriber->getAttribute('email'));
+        if ($subscriber->getAttribute('status') !== Subscriber::STATUS_ACTIVE || !$this->validEmail($email)) {
             return false;
         }
 
@@ -106,33 +122,51 @@ final class SubscriptionService
                 'token_hash' => hash('sha256', $rawToken),
                 'expires_at' => gmdate('Y-m-d H:i:s', time() + ($unsubscribeTtl * 3600)),
             ]);
-            $base = rtrim((string) ($_ENV['APP_URL'] ?? ''), '/');
+
+            $base = rtrim((string) env('APP_URL', ''), '/');
             $unsubscribeLink = $base . '/newsletter/unsubscribe#t=' . rawurlencode($rawToken);
-            $name = trim((string) ($subscriber->getAttribute('first_name') ?? ''));
-            $greeting = $name !== '' ? 'Bonjour ' . $name . ',' : 'Bonjour,';
-            $message = $greeting . "\n\nMerci pour votre abonnement à notre newsletter. "
-                . 'Vous recevrez bientôt nos actualités.'
-                . "\n\nSe désinscrire : " . $unsubscribeLink;
+            $footerHtml = '<hr><p style="font-size:12px;color:#64748b">Vous recevez ce message car vous êtes abonné à notre newsletter. '
+                . '<a href="' . htmlspecialchars($unsubscribeLink, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')
+                . '">Se désinscrire</a></p>';
+            $text = html_entity_decode(
+                strip_tags(str_replace(['<br>', '<br/>', '<br />', '</p>', '</div>', '</li>'], "\n", $html)),
+                ENT_QUOTES | ENT_HTML5 | ENT_SUBSTITUTE,
+                'UTF-8'
+            );
+            $text .= "\n\nSe désinscrire : " . $unsubscribeLink;
             $mailable = MailFactory::make()
-                ->from((string) ($_ENV['MAIL_FROM_ADDRESS'] ?? 'newsletter@example.invalid'))
+                ->from($this->senderAddress())
                 ->to($email)
-                ->subject('Merci pour votre abonnement')
-                ->text($message)
-                ->html('<p>' . htmlspecialchars($greeting, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</p>'
-                    . '<p>Merci pour votre abonnement à notre newsletter. Vous recevrez bientôt nos actualités.</p>'
-                    . '<p><a href="' . htmlspecialchars($unsubscribeLink, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')
-                    . '">Se désinscrire</a></p>');
+                ->subject($subject)
+                ->text($text)
+                ->html($html . $footerHtml);
             $this->mailer->send($mailable);
-            $this->event($subscriber, (string) $subscriber->getAttribute('email_hash'), 'welcome_email_sent');
-            return true;
         } catch (\Throwable $error) {
-            app()->logger()->warning('Newsletter welcome email could not be sent.', [
+            app()->logger()->error('Newsletter email could not be sent.', [
                 'exception' => $error::class,
                 'code' => $error->getCode(),
+                'message' => $error->getMessage(),
             ]);
-            $this->event($subscriber, (string) $subscriber->getAttribute('email_hash'), 'welcome_email_failed');
+            try {
+                $this->event($subscriber, (string) $subscriber->getAttribute('email_hash'), $eventPrefix . '_failed');
+            } catch (\Throwable $eventError) {
+                app()->logger()->error('Newsletter email failure could not be recorded.', [
+                    'exception' => $eventError::class,
+                    'message' => $eventError->getMessage(),
+                ]);
+            }
             return false;
         }
+
+        try {
+            $this->event($subscriber, (string) $subscriber->getAttribute('email_hash'), $eventPrefix . '_sent');
+        } catch (\Throwable $eventError) {
+            app()->logger()->warning('Newsletter email was sent but its event could not be recorded.', [
+                'exception' => $eventError::class,
+                'message' => $eventError->getMessage(),
+            ]);
+        }
+        return true;
     }
 
     public function confirm(string $rawToken): bool
@@ -186,6 +220,20 @@ final class SubscriptionService
         return strlen($email) <= 254
             && filter_var($email, FILTER_VALIDATE_EMAIL) !== false
             && preg_match('/^[A-Za-z0-9.!#$%&\'*+\/=?^_`{|}~-]+@[A-Za-z0-9](?:[A-Za-z0-9.-]*[A-Za-z0-9])?$/', $email) === 1;
+    }
+
+    private function senderAddress(): string
+    {
+        $usernameKey = Mail::userName();
+        $address = $usernameKey !== '' ? trim((string) env($usernameKey, '')) : '';
+        if (filter_var($address, FILTER_VALIDATE_EMAIL) === false) {
+            $address = trim((string) env('MAIL_FROM_ADDRESS', ''));
+        }
+        if (filter_var($address, FILTER_VALIDATE_EMAIL) === false) {
+            throw new \RuntimeException('Aucune adresse d’expédition valide n’est configurée pour la messagerie.');
+        }
+
+        return $address;
     }
 
     private function cleanName(string $name): string
