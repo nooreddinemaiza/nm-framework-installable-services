@@ -1,5 +1,9 @@
 # Journal des modifications
 
+## 1.0.8 — 2026-12-04
+
+- Correction du rendu du dashboard et des limites de requêtes publiques.
+
 ## 1.0.7 — 2026-12-04
 
 - Correction des chemins de vues et intégration des formulaires publics.
