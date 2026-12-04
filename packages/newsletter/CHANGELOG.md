@@ -1,5 +1,9 @@
 # Journal des modifications
 
+## 1.0.7 — 2026-12-04
+
+- Correction des chemins de vues et intégration des formulaires publics.
+
 ## 1.0.6 — 2026-12-04
 
 - Intégration effective dans la navigation dashboard, l’accueil et les pages catalogue.
