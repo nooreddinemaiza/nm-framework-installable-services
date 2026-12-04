@@ -1,6 +1,6 @@
 # Newsletter
 
-Version du paquet : `1.0.4`.
+Version du paquet : `1.0.6`.
 
 Service installable de gestion des inscriptions à une newsletter avec double
 opt-in, consentement, jetons hachés, limitation de débit, journalisation,
@@ -31,5 +31,4 @@ l'appel API, puis hachés avant stockage.
 php -l src\Migrations\CreateNewsletterTables.php
 php -l src\Controllers\NewsletterController.php
 php -l src\Services\SubscriptionService.php
-php -l tools\newsletter_integration.php
 ```
