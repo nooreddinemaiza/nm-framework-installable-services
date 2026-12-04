@@ -1,5 +1,9 @@
 # Journal des modifications
 
+## 1.1.0 — 2026-12-04
+
+- Ajoute la gestion x-table, les catégories et l’activation immédiate avec bienvenue best-effort.
+
 ## 1.0.9 — 2026-12-04
 
 - Amélioration du tableau de bord, visibilité des inscriptions et retours de confirmation.
