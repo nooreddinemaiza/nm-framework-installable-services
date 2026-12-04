@@ -1,5 +1,9 @@
 # Journal des modifications
 
+## 1.0.9 — 2026-12-04
+
+- Amélioration du tableau de bord, visibilité des inscriptions et retours de confirmation.
+
 ## 1.0.8 — 2026-12-04
 
 - Correction du rendu du dashboard et des limites de requêtes publiques.
