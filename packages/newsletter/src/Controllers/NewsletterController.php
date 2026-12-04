@@ -9,6 +9,7 @@ use App\Models\User;
 use Core\Http\Request;
 use Core\Http\Response;
 use Core\Services\IndependentServiceRegistry;
+use Core\View\ViewFactory;
 use NM\Services\Newsletter\Models\Subscriber;
 use NM\Services\Newsletter\Models\Send;
 use NM\Services\Newsletter\Services\NewsletterConfigurationStore;
@@ -24,6 +25,7 @@ final class NewsletterController extends Controller
         private readonly NewsletterConfigurationStore $configuration,
         private readonly NewsletterIntegrationManager $integration,
         private readonly IndependentServiceRegistry $registry,
+        private readonly ViewFactory $views,
     ) {
     }
 
@@ -32,9 +34,9 @@ final class NewsletterController extends Controller
         if (!$this->state->isEnabled()) {
             throw new \Core\Exceptions\Http\NotFoundHttpException();
         }
-        return $this->view('public.confirm', [
+        return Response::view($this->views->render('public.confirm', [
             'mode' => $request->query('mode', 'confirm'),
-        ]);
+        ]));
     }
 
     public function subscribe(Request $request): Response
@@ -78,9 +80,9 @@ final class NewsletterController extends Controller
     public function dashboard(Request $request): Response
     {
         $this->requireAuthorized();
-        return $this->view('dashboard.index', [
+        return Response::view($this->views->render('dashboard.index', [
             'subscribers_count' => Subscriber::query()->count(),
-        ]);
+        ]));
     }
 
     public function data(Request $request): Response
