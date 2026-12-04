@@ -151,11 +151,13 @@ document.addEventListener('alpine:init', () => {
             const today = new Date().toISOString().slice(0, 10);
             const from = new Date(Date.now() - 29 * 86400000).toISOString().slice(0, 10);
             const isThanks = kind === 'thanks';
+            const targetOptions = [];
+            if (selectedIds.length) {
+                targetOptions.push({ value: 'selected', label: 'Abonnés sélectionnés' });
+            }
+            targetOptions.push({ value: 'period', label: 'Abonnés inscrits pendant une période' });
             const fields = [
-                { name: 'target', label: 'Destinataires', type: 'select', required: true, options: [
-                    { value: 'selected', label: 'Abonnés sélectionnés' },
-                    { value: 'period', label: 'Abonnés inscrits pendant une période' },
-                ] },
+                { name: 'target', label: 'Destinataires', type: 'select', required: true, options: targetOptions },
                 { name: 'date_from', label: 'Inscrits depuis le', type: 'date', required: true, showIf: { field: 'target', eq: 'period' } },
                 { name: 'date_to', label: 'Jusqu’au', type: 'date', required: true, showIf: { field: 'target', eq: 'period' } },
                 { name: 'subject', label: 'Objet', type: 'text', required: true, maxLength: 190, fullWidth: true },
@@ -429,7 +431,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
 document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('[data-newsletter-send]').forEach((button) => {
-        button.addEventListener('click', () => Alpine.store('newsletter').openComposer());
+        button.addEventListener('click', () => {
+            const table = Alpine.store('tables')?.get('newsletter-subscribers-table');
+            const selectedIds = table?.selectedRows?.map((row) => row.id) || [];
+            Alpine.store('newsletter').openComposer(
+                'message',
+                selectedIds.length ? 'selected' : 'period',
+                selectedIds
+            );
+        });
     });
     document.querySelector('[data-newsletter-thanks]')?.addEventListener('click', () => {
         Alpine.store('newsletter').openComposer('thanks', 'period');
