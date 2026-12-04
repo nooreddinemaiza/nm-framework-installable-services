@@ -1,5 +1,9 @@
 # Journal des modifications
 
+## 1.0.17 — 2026-12-04
+
+- Rendre les descriptions publiques sûres et prévisibles
+
 ## 1.0.16 — 2026-12-01
 
 - Navigation publique : chaque page active son lien dédié.
