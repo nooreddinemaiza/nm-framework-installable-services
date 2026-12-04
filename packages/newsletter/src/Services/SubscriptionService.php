@@ -23,7 +23,10 @@ final class SubscriptionService
     /** @param array<string,mixed> $input */
     public function subscribe(array $input, string $ipAddress): array
     {
-        $generic = ['success' => true, 'message' => 'Si cette adresse est éligible, un email de confirmation a été envoyé.'];
+        $generic = [
+            'success' => true,
+            'message' => 'Vérifiez votre boîte de réception et vos courriers indésirables. Si une confirmation est nécessaire, un lien vous indiquera comment activer l’inscription.',
+        ];
         if (trim((string) ($input['website'] ?? '')) !== '') {
             $this->event(null, null, 'honeypot');
             return $generic;
@@ -50,6 +53,14 @@ final class SubscriptionService
         $subscriber = Subscriber::query()->where('email_hash', '=', $emailHash)->first();
         if ($subscriber instanceof Subscriber) {
             $this->event($subscriber, $emailHash, 'subscribe_existing');
+            if ($subscriber->getAttribute('status') === Subscriber::STATUS_PENDING
+                && !$this->sendConfirmation($email, (int) $subscriber->getKey())) {
+                return [
+                    'success' => false,
+                    'message' => 'Votre demande est enregistrée, mais le courriel de confirmation n’a pas pu être envoyé. Réessayez dans quelques minutes.',
+                    '_http_status' => 503,
+                ];
+            }
             return $generic;
         }
 
@@ -62,16 +73,13 @@ final class SubscriptionService
             'consent_ip_hash' => $ipHash,
         ]);
         $this->event($subscriber, $emailHash, 'subscribe');
-
-        $rawToken = bin2hex(random_bytes(32));
-        $ttl = (int) $limits['confirmation_ttl_hours'];
-        Token::create([
-            'subscriber_id' => $subscriber->getKey(),
-            'purpose' => 'confirm',
-            'token_hash' => hash('sha256', $rawToken),
-            'expires_at' => gmdate('Y-m-d H:i:s', time() + ($ttl * 3600)),
-        ]);
-        $this->sendConfirmation($email, $rawToken, (int) $subscriber->getKey());
+        if (!$this->sendConfirmation($email, (int) $subscriber->getKey())) {
+            return [
+                'success' => false,
+                'message' => 'Votre demande est enregistrée, mais le courriel de confirmation n’a pas pu être envoyé. Réessayez dans quelques minutes.',
+                '_http_status' => 503,
+            ];
+        }
         return $generic;
     }
 
@@ -172,8 +180,17 @@ final class SubscriptionService
         ]);
     }
 
-    private function sendConfirmation(string $email, string $rawToken, int $subscriberId): void
+    private function sendConfirmation(string $email, int $subscriberId): bool
     {
+        $rawToken = bin2hex(random_bytes(32));
+        $ttl = (int) $this->configuration->values()['confirmation_ttl_hours'];
+        Token::create([
+            'subscriber_id' => $subscriberId,
+            'purpose' => 'confirm',
+            'token_hash' => hash('sha256', $rawToken),
+            'expires_at' => gmdate('Y-m-d H:i:s', time() + ($ttl * 3600)),
+        ]);
+
         try {
             $unsubscribeRaw = bin2hex(random_bytes(32));
             $unsubscribeTtl = (int) $this->configuration->values()['unsubscribe_ttl_hours'];
@@ -196,8 +213,14 @@ final class SubscriptionService
                     htmlspecialchars($link, ENT_QUOTES, 'UTF-8') . '">Confirmer l’inscription</a></p>' .
                     '<p><a href="' . htmlspecialchars($unsubscribeLink, ENT_QUOTES, 'UTF-8') . '">Se désinscrire</a></p>');
             $this->mailer->send($mailable);
-        } catch (\Throwable) {
+            return true;
+        } catch (\Throwable $error) {
+            app()->logger()->error('Newsletter confirmation email could not be sent.', [
+                'exception' => $error::class,
+                'code' => $error->getCode(),
+            ]);
             $this->event(null, null, 'email_confirmation_failed');
+            return false;
         }
     }
 }
