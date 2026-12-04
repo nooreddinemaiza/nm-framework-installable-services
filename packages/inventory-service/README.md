@@ -7,7 +7,7 @@ vues, scripts et migrations actuellement fournis par l’application.
 
 - Identifiant de paquet : `inventory-service`
 - Namespace : `NM\Services\InventoryService`
-- Version : `1.0.18`
+- Version : `1.0.19`
 - PHP minimal : `8.3`
 
 Le paquet fournit ses bindings, sa configuration par défaut et ses migrations.
@@ -20,6 +20,10 @@ d’administration.
 Les pages publiques des produits, catégories et marques n’affichent le widget
 de demande de devis que lorsque le paquet optionnel `quotes` est actif. Ce
 dernier dépend d’`inventory-service` pour rechercher et valider les produits.
+L’accueil du catalogue, la boutique et les fiches produit/service exposent
+également l’inscription Newsletter si ce service est installé, actif et si
+`catalog` est sélectionné dans sa configuration. Sans Newsletter, ces vues ne
+résolvent aucune de ses classes et restent inchangées.
 Les descriptions des fiches publiques produit/service sont assainies puis
 rendues comme texte riche dans les deux versions de la vue; tout contenu de
 secours non assaini est échappé.
