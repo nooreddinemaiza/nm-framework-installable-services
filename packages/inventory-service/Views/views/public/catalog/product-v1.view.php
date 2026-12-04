@@ -117,7 +117,9 @@ $seoJson = json_encode($seoSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICO
 @section('content')
 <?php
 $escape = static fn(mixed $value): string => htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-$description = trim((string) ($product['description'] ?? ''));
+$description = is_string($sanitized_description_html ?? null)
+    ? trim($sanitized_description_html)
+    : htmlspecialchars((string) ($product['description'] ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 $media = array_values($product_media ?? []);
 $isService = ($product['kind'] ?? '') === 'service';
 $kindLabel = $isService ? 'Service' : 'Produit';
@@ -382,7 +384,7 @@ $renderMedia = static function (array $item, string $fallbackAlt, bool $eager) u
             <div>
                 <?php if ($description !== ''): ?>
                     <div class="max-w-prose whitespace-pre-line text-base leading-7 text-zinc-600 dark:text-zinc-300">
-                        <?= $escape($description) ?>
+                        <?= $description ?>
                     </div>
                 <?php else: ?>
                     <p
