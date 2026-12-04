@@ -24,7 +24,7 @@ final class NewsletterPublicSection
             return '';
         }
 
-        return $this->views->render('newsletter::public.signup', [
+        return $this->views->render('public.signup', [
             'csrf_token' => (new CsrfTokenManager(app()->session()))->generateToken(),
         ]);
     }
