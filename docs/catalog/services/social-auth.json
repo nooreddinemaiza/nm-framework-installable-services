@@ -5,7 +5,7 @@
   "description": "Connexion OAuth avec Google, Microsoft, GitHub et Facebook, avec association explicite aux comptes locaux.",
   "author": "nooreddinemaiza",
   "repository": "https://github.com/nooreddinemaiza/nm-framework-installable-services",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "framework": {
     "min_version": "3.0.1",
     "max_version": null
@@ -29,11 +29,11 @@
   },
   "package": {
     "type": "zip",
-    "url": "https://github.com/nooreddinemaiza/nm-framework-installable-services/releases/download/social-auth-v1.0.3/social-auth-1.0.3.zip",
-    "sha256": "4a5be20924b7134977eb0090c525660636d67dcc0ea1196ae4688cb16f7d9807",
-    "key_id": "social-auth-release",
-    "signature": "mV7Zf8cz3bPBiceMvcBFTD3pPZeDR5KjmhXtEryoSEWsFcK6pCfFAF+n7MJF18TjqzuvEc01dUbWUnD/UmQpoxXY0nMmpIhFMTvOGW186vUbnW+YJ+EST7Xo8A7zp4mFBm9Gpulko0QD+UQK4nFLOYCutWcPY3tZ9RLvX4ibLE9MSC9GJxF5kykwq6H6tS6eqBCMAo7okhajFrDk/AbC2keylWw0HZp/gUBjZVpClDpTgaoQXhF4rX/nBkz3bjzJx+coUdYEh/CRQFOqInMraAXbvUlT35UQNaGYb8iYikvIjJXpdiIFZ51JSin8GQ1DlQhexyLFoWujTfsA3evLhI5vLorj9earRrv55RQivL+nGntVtQmJydPR3hy9HNkGDgdlz9KusNJuBs9cPZ0BegRy4nQuGUoJrgsowRCSmvhdv7T3tEDBzdkwnL7vYeI0nU9MAdDbWS2JnF02jwW77enoYAq5ls/OtncyZxhSTrPJxCjyOjgcmNf/b03IUnjy"
+    "url": "https://github.com/nooreddinemaiza/nm-framework-installable-services/releases/download/social-auth-v1.0.4/social-auth-1.0.4.zip",
+    "sha256": "ddbaf2f84695bc087ed5e814660cedd94ccc84d79322e7c17126d3e406e41db6",
+    "key_id": "hello-release-2026",
+    "signature": "nZW9N+u9bmEWpVRveJsbNIJ+NCalwyd94Ueuf+VOKb3Us5t0igzNPWz4xkDMvBkyMlyptkdSKAxnTxPDB/Th9VHRDGqW0caQdotGKgvdDPO3qvb2EzMveFLFY3d1YZ5tn2+oiP/Mo4HwUZIZTLIefsjjdwhUlX7LiuSmHuIkHyOj8vGlOS/xCWSV16+7d9S6CX9x0S0jfmmwox+OP3GF2EEMnIaJpyB20y09h3aBDDq6GuyWauz0H72Q0kDmyKyxZrFAXPcEA+PynYFyY/ejmtFU5Q/SDma1Q6HmvvvG0mqJpW0GxFrerjDR9KpiuIfPaiWaRW8RQfD9G+llFQayZrRaaleQtbZyJ5yvFbGUOcHQhe6qIDxAR+ZwHZLQHgqqDh8GavMDzyhWbBtzDdsv64kG5TkHa38Xvb1RYCLO+wyDclFM2GtLNtQM+5tRlctEcHPPi+fDvOrfcBwkXB342x1UhvY1qPePD0X9cN4Aji2m3iTDM1G4A36JyNEbtr7f"
   },
-  "published_at": "2026-11-27T20:05:22Z",
+  "published_at": "2026-12-05T01:11:56Z",
   "status": "stable"
 }
