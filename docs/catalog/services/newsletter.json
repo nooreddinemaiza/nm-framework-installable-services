@@ -5,7 +5,7 @@
   "description": "Gestion des abonnés, catégories, envois ciblés, statistiques et désinscription Newsletter.",
   "author": "nooreddinemaiza",
   "repository": "https://github.com/nooreddinemaiza/nm-framework-installable-services",
-  "version": "1.1.3",
+  "version": "1.1.4",
   "framework": {
     "min_version": "3.0.1",
     "max_version": null
@@ -29,11 +29,11 @@
   },
   "package": {
     "type": "zip",
-    "url": "https://github.com/nooreddinemaiza/nm-framework-installable-services/releases/download/newsletter-v1.1.3/newsletter-1.1.3.zip",
-    "sha256": "bf47741680bf8fb0aa849a292a88b575cbe505d7bde1c86ad334cc39f50236f4",
+    "url": "https://github.com/nooreddinemaiza/nm-framework-installable-services/releases/download/newsletter-v1.1.4/newsletter-1.1.4.zip",
+    "sha256": "4f6862ee16aa9b6766e86443690154287051928d8c8f97c4bb0885b146c5c276",
     "key_id": "hello-release-2026",
-    "signature": "j8dSje4nw+2DIcMWdsu0dtndeTdbSj7MTvdAr3bGuc5TpbP2x17TUhnLY1MPkB2I8L2TCoxu6/y/HZOchaYI8YTzo/SaDljB/3iFH87wxD89BOjpRa+m82Ok+1F0fELkHzgiqkpjyewu+dhqDfGemMcUQnr0s75ANu5nId+1GhkDhFoN4nOL7uirK7ESIIZ/BNESK6bOvP96nbOcO6rHsPIkgPjbQNbD3/6bRsyQ9SQdzuAZwRdX93GDFVuJ3xZVEm8uPp4zXfrajTQt91RXyDSDYgTfu28h/fUNq+LUxF/ZwNGCa1HRRnXCTX2EcI7TynIJyn/anbhz6dsjV31P2UmSQ1VVqadWc/PFEsxmGwqdcyEQG7O07HMJ1CiuUpLiMLeoXOF2CPUqDmA9qHM1EKyj+hg80CHHVMCeI4Wbk5Qz6kHfO3CjRZEYzYVBYoDeQAJPefQUmA5mZOERa7VnOq5jObKPqZwZaPVatusWSvCfkRdE7kARq9Pl7R8o6Yoo"
+    "signature": "Iip3UJEVTHvdgKDQmS/+WlCYYPGZOYNvKwPopN4A4ar+IXRnxETQHs3TKWvPc0k6FkKC1RjTqKOTwhvsN4iPn3ltCVVFlSi+sidz6N46Xl6SWQPdezlNE/NpfaojWXV0Q5qlhJCOO7NAAYmx6/vUt6EqdiKfOsTTXovYePAAy2oJDiTqpqZwd/tN1A8hh12HbfXPQwSJGTZJPKf5CFnHfaaZkHC/L/PrWqubXSF4KLw+RVUztPiVCDrlGMnThmHokpMF5nsQOmXPJw9qVvteUMF15TVHaKjL0lJp1FziVf5j1h3nH5CaTV7C8dOpy5WgsBE4GOqpfN+oX2Tye4ru4GWTJf0uf2bO3WORE3QSaMPSL8KY1ihE2yEPEHTLc78D2Z4X6NSLc5uqtHgcNemZdZY0xqkYAWYcZfUYSkkMGOUs5AxYYCx5KbeHdz75gmJNNOfYpXZnwEJsjgyPOMDMeoD4h8WdKmJJorwR3saoUQ7bHjYMpyF1Ad7nZb6yYqJn"
   },
-  "published_at": "2026-12-04T23:58:11Z",
+  "published_at": "2026-12-05T00:05:36Z",
   "status": "stable"
 }
