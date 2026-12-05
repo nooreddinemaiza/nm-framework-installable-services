@@ -118,7 +118,7 @@ $menu = 'flex w-full items-center rounded px-3 py-2 text-left text-sm text-slate
     </section>
 
     <x-modal id="newsletter-statistics" title="Statistiques des abonnés" size="xl"
-        store="newsletterStats" open="open">
+        store="$store.newsletterStats" open="open">
         <div class="space-y-6 p-1">
             <div class="flex flex-wrap items-end gap-3">
                 <label class="text-sm font-medium text-slate-700 dark:text-slate-300">
