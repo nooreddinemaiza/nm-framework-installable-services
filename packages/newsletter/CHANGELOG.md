@@ -1,5 +1,9 @@
 # Journal des modifications
 
+## 1.1.4 — 2026-12-05
+
+- Corrige la liaison du store Alpine de la modale des statistiques.
+
 ## 1.1.3 — 2026-12-04
 
 - Corrige le ciblage des envois selon la sélection active du tableau.
